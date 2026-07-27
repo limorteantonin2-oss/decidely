@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DECIDELY — Décide plus clairement</title>
+<meta name="description" content="DECIDELY t'aide à choisir entre plusieurs options en comparant ce qui compte vraiment pour toi. Ajoute tes options, tes critères, obtiens une recommandation claire.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='14' fill='%236D3CFF'/%3E%3Ccircle cx='18' cy='30' r='7' fill='%23111'/%3E%3Ccircle cx='82' cy='30' r='7' fill='%23111'/%3E%3Ccircle cx='18' cy='72' r='7' fill='%23111'/%3E%3Ccircle cx='82' cy='72' r='7' fill='%23111'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DECIDELY — design system
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}
+
+:root{
+  --ink: 11 11 15;
+  --paper: 250 250 248;
+  --mist: 228 228 224;
+  --graphite: 26 26 32;
+  --signal: 109 60 255;
+  --signal-soft: 172 148 255;
+
+  --bg: rgb(var(--paper));
+  --bg-elevated: #ffffff;
+  --bg-sunken: rgb(var(--mist) / .55);
+  --text: rgb(var(--ink));
+  --text-muted: rgb(var(--ink) / .6);
+  --text-faint: rgb(var(--ink) / .38);
+  --border: rgb(var(--ink) / .1);
+  --border-strong: rgb(var(--ink) / .18);
+  --surface: rgb(var(--ink) / .035);
+  --accent: rgb(var(--signal));
+  --accent-rgb: var(--signal);
+  --accent-contrast: #ffffff;
+  --shadow-1: 0 1px 2px rgb(var(--ink) / .06);
+  --shadow-2: 0 12px 32px -12px rgb(var(--ink) / .18);
+  --shadow-glow: 0 10px 30px -8px rgb(var(--signal) / .5);
+
+  --radius-sm: 10px;
+  --radius-md: 18px;
+  --radius-lg: 28px;
+  --radius-full: 999px;
+
+  --font-display: 'Bricolage Grotesque', 'Inter', sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+
+  --container: 1220px;
+  --nav-h: 78px;
+  --ease: cubic-bezier(.16,1,.3,1);
+  --ease-out: cubic-bezier(.22,1,.36,1);
+  --dur-fast: 160ms;
+  --dur-base: 320ms;
+  --dur-slow: 640ms;
+}
+
+[data-theme="dark"]{
+  --bg: rgb(var(--ink));
+  --bg-elevated: rgb(var(--graphite));
+  --bg-sunken: rgb(0 0 0 / .28);
+  --text: rgb(var(--paper));
+  --text-muted: rgb(var(--paper) / .64);
+  --text-faint: rgb(var(--paper) / .4);
+  --border: rgb(var(--paper) / .12);
+  --border-strong: rgb(var(--paper) / .2);
+  --surface: rgb(var(--paper) / .05);
+  --accent: rgb(var(--signal-soft));
+  --accent-contrast: #0b0b0f;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / .3);
+  --shadow-2: 0 20px 40px -16px rgb(0 0 0 / .6);
+  --shadow-glow: 0 10px 36px -6px rgb(var(--signal-soft) / .55);
+}
+
+html, body { height: 100%; }
+body{
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  transition: background var(--dur-base) var(--ease), color var(--dur-base) var(--ease);
+}
+body.no-scroll{ overflow: hidden; height: 100%; }
+
+h1,h2,h3,h4{
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+h1{ font-size: clamp(2.6rem, 6vw, 5rem); font-weight: 800; }
+h2{ font-size: clamp(1.9rem, 4vw, 3rem); }
+h3{ font-size: clamp(1.25rem, 2.4vw, 1.7rem); }
+p{ color: var(--text-muted); }
+a{ color: inherit; text-decoration: none; }
+button{ font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+input, textarea{ font: inherit; color: inherit; }
+ul{ list-style: none; }
+img, svg{ display: block; max-width: 100%; }
+.mono{ font-family: var(--font-mono); }
+
+.container{ max-width: var(--container); margin: 0 auto; padding: 0 1.5rem; }
+.visually-hidden{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+.skip-link{ position:absolute; left:1rem; top:-4rem; background:var(--accent); color:var(--accent-contrast); padding:.75rem 1.25rem; border-radius: var(--radius-sm); z-index:1000; transition: top var(--dur-fast) var(--ease); }
+.skip-link:focus{ top:1rem; }
+
+:focus-visible{ outline: 2px solid rgb(var(--signal)); outline-offset: 3px; border-radius: 4px; }
+</style>
+<style>
+/* ---------- Buttons ---------- */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:.6rem;
+  font-weight:600; font-size:1rem; padding:1.05rem 1.85rem; min-height:52px;
+  border-radius: var(--radius-full); white-space:nowrap;
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+.btn svg{ width:1.15em; height:1.15em; flex-shrink:0; }
+.btn-primary{ background:var(--accent); color:var(--accent-contrast); box-shadow: var(--shadow-1); }
+.btn-primary:hover{ transform:translateY(-3px); box-shadow: var(--shadow-glow); }
+.btn-primary:active{ transform:translateY(-1px) scale(.98); }
+.btn-secondary{ background:var(--surface); color:var(--text); border:1.5px solid var(--border-strong); }
+.btn-secondary:hover{ transform:translateY(-3px); background: var(--bg-elevated); border-color: rgb(var(--signal) / .5); box-shadow: var(--shadow-2); }
+.btn-secondary:active{ transform:translateY(-1px) scale(.98); }
+.btn-ghost{ padding:.6rem 1rem; min-height:auto; color:var(--text-muted); }
+.btn-ghost:hover{ color:var(--text); }
+.btn-danger-ghost{ color:#d64545; padding:.6rem 1rem; min-height:auto; }
+.btn-danger-ghost:hover{ background: rgb(214 69 69 / .1); border-radius: var(--radius-sm); }
+.btn-icon{ width:48px; height:48px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; background:var(--surface); border:1.5px solid var(--border); flex-shrink:0; }
+.btn-icon:hover{ background: var(--bg-elevated); transform: translateY(-2px); box-shadow: var(--shadow-1); }
+.btn-block{ width:100%; }
+.btn:disabled{ opacity:.4; cursor:not-allowed; transform:none !important; box-shadow:none !important; }
+.btn-sm{ padding:.6rem 1.1rem; min-height:38px; font-size:.9rem; }
+
+/* ---------- Cards ---------- */
+.card{
+  background: var(--bg-elevated); border:1px solid var(--border); border-radius: var(--radius-lg);
+  padding: 1.75rem; transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease);
+}
+.card-hover:hover{ transform: translateY(-6px) rotateX(2deg); box-shadow: var(--shadow-2); border-color: rgb(var(--signal) / .35); }
+.card-glass{
+  background: rgb(var(--paper) / .06); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  border:1px solid rgb(var(--paper) / .14);
+}
+
+/* ---------- Badges & chips ---------- */
+.badge{ display:inline-flex; align-items:center; gap:.4rem; font-size:.78rem; font-weight:600; padding:.35rem .8rem; border-radius: var(--radius-full); background: var(--surface); border:1px solid var(--border); color: var(--text-muted); }
+.badge-accent{ background: rgb(var(--signal) / .12); color: var(--accent); border-color: rgb(var(--signal) / .25); }
+.chip{
+  display:inline-flex; align-items:center; gap:.5rem; padding:.7rem 1.25rem; border-radius: var(--radius-full);
+  background: var(--surface); border:1.5px solid var(--border); font-weight:600; font-size:.95rem;
+  transition: all var(--dur-fast) var(--ease-out); min-height:44px;
+}
+.chip:hover{ border-color: rgb(var(--signal) / .5); transform: translateY(-2px); }
+.chip.is-active{ background: var(--accent); color: var(--accent-contrast); border-color: transparent; }
+
+/* ---------- Form elements ---------- */
+.field{ margin-bottom:1.5rem; }
+.field-label{ display:block; font-weight:600; font-size:.95rem; margin-bottom:.6rem; }
+.field-hint{ font-size:.85rem; color: var(--text-faint); margin-top:.5rem; }
+.input, .textarea{
+  width:100%; padding:1.05rem 1.25rem; border-radius: var(--radius-md); border:1.5px solid var(--border-strong);
+  background: var(--bg-elevated); color: var(--text); font-size:1.05rem; min-height:56px;
+  transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+.textarea{ min-height:100px; resize:vertical; line-height:1.5; }
+.input::placeholder, .textarea::placeholder{ color: var(--text-faint); }
+.input:focus, .textarea:focus{ outline:none; border-color: var(--accent); box-shadow: 0 0 0 4px rgb(var(--signal) / .15); }
+
+/* Range slider */
+.slider-row{ display:flex; align-items:center; gap:1rem; }
+input[type="range"].slider{
+  -webkit-appearance:none; appearance:none; width:100%; height:6px; border-radius:99px;
+  background: linear-gradient(to right, var(--accent) var(--_pct,50%), var(--border) var(--_pct,50%));
+  cursor:pointer;
+}
+input[type="range"].slider::-webkit-slider-thumb{
+  -webkit-appearance:none; width:24px; height:24px; border-radius:50%; background:#fff; border:3px solid var(--accent);
+  box-shadow: 0 2px 8px rgb(var(--ink)/.25); cursor:pointer; transition: transform var(--dur-fast) var(--ease-out);
+}
+input[type="range"].slider::-webkit-slider-thumb:hover{ transform: scale(1.15); }
+input[type="range"].slider::-moz-range-thumb{
+  width:24px; height:24px; border-radius:50%; background:#fff; border:3px solid var(--accent); box-shadow: 0 2px 8px rgb(var(--ink)/.25); cursor:pointer;
+}
+input[type="range"].slider::-moz-range-track{ height:6px; border-radius:99px; background: var(--border); }
+input[type="range"].slider::-moz-range-progress{ height:6px; border-radius:99px; background: var(--accent); }
+.slider-value{ font-family: var(--font-mono); font-weight:600; min-width:2.6ch; text-align:right; font-size:1.05rem; }
+
+/* Toggle switch (theme) */
+.switch{ position:relative; width:52px; height:30px; border-radius:99px; background: var(--surface); border:1.5px solid var(--border-strong); flex-shrink:0; transition: background var(--dur-fast) var(--ease); }
+.switch::after{ content:''; position:absolute; top:2px; left:2px; width:22px; height:22px; border-radius:50%; background: var(--text); transition: transform var(--dur-base) var(--ease-out), background var(--dur-fast); }
+[data-theme="dark"] .switch::after{ transform: translateX(22px); background: var(--accent); }
+
+/* Progress bar (criteria detail) */
+.pbar{ height:10px; border-radius:99px; background: var(--surface); overflow:hidden; }
+.pbar-fill{ height:100%; border-radius:99px; background: linear-gradient(90deg, var(--accent), rgb(var(--signal-soft))); width:0%; transition: width 1.1s var(--ease-out); }
+
+/* Toast */
+#toast-region{ position:fixed; bottom:1.5rem; left:50%; transform:translateX(-50%); z-index:900; display:flex; flex-direction:column; gap:.6rem; align-items:center; pointer-events:none; }
+.toast{
+  background: var(--text); color: var(--bg); padding:.9rem 1.4rem; border-radius: var(--radius-full); font-weight:600; font-size:.95rem;
+  box-shadow: var(--shadow-2); opacity:0; transform: translateY(12px); transition: all var(--dur-base) var(--ease-out);
+  display:flex; align-items:center; gap:.6rem;
+}
+.toast.is-visible{ opacity:1; transform:translateY(0); }
+</style>
+<style>
+/* ---------- Custom cursor ---------- */
+#cursor-ring, #cursor-dot{ position:fixed; top:0; left:0; border-radius:50%; pointer-events:none; z-index:9999; transform:translate(-50%,-50%); }
+#cursor-ring{ width:34px; height:34px; border:1.5px solid rgb(var(--signal) / .55); transition: width var(--dur-fast) var(--ease-out), height var(--dur-fast) var(--ease-out), border-color var(--dur-fast), opacity var(--dur-fast); }
+#cursor-dot{ width:6px; height:6px; background: var(--accent); }
+body.cursor-active #cursor-ring, body.cursor-active #cursor-dot{ opacity:1; }
+#cursor-ring, #cursor-dot{ opacity:0; }
+body.cursor-hover #cursor-ring{ width:56px; height:56px; background: rgb(var(--signal) / .1); }
+@media (hover:none), (pointer:coarse){ #cursor-ring, #cursor-dot{ display:none !important; } }
+
+/* ---------- Loader / intro ---------- */
+#loader{
+  position:fixed; inset:0; z-index:5000; background: rgb(var(--ink)); display:flex; align-items:center; justify-content:center;
+  transition: opacity .9s var(--ease), visibility .9s;
+}
+#loader canvas{ position:absolute; inset:0; width:100%; height:100%; }
+#loader.is-hidden{ opacity:0; visibility:hidden; pointer-events:none; }
+.loader-word{
+  position:relative; z-index:2; font-family: var(--font-display); font-weight:800; color:#fff;
+  font-size: clamp(2.2rem, 8vw, 5.5rem); letter-spacing:.02em; opacity:0; filter: blur(6px);
+  transition: opacity 1.1s var(--ease-out), filter 1.1s var(--ease-out);
+}
+.loader-word.is-revealed{ opacity:1; filter: blur(0); }
+.loader-tagline{ position:relative; z-index:2; text-align:center; }
+.loader-status{ position:absolute; bottom:2.4rem; left:0; right:0; text-align:center; color: rgb(255 255 255 / .5); font-family: var(--font-mono); font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; z-index:2; }
+.skip-intro{ position:absolute; bottom:2.4rem; right:2rem; z-index:3; color: rgb(255 255 255 / .55); font-size:.85rem; border-bottom:1px solid rgb(255 255 255 / .3); padding-bottom:2px; }
+.skip-intro:hover{ color:#fff; }
+
+/* ---------- Navbar ---------- */
+#navbar{
+  position:fixed; top:0; left:0; right:0; z-index:400; height:var(--nav-h);
+  display:flex; align-items:center; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  background: rgb(var(--paper) / .7); border-bottom:1px solid transparent;
+  transition: border-color var(--dur-base) var(--ease), background var(--dur-base) var(--ease);
+}
+[data-theme="dark"] #navbar{ background: rgb(var(--ink) / .7); }
+#navbar.is-scrolled{ border-bottom-color: var(--border); }
+.nav-inner{ display:flex; align-items:center; justify-content:space-between; width:100%; }
+.logo{ display:flex; align-items:center; gap:.6rem; font-family: var(--font-display); font-weight:800; font-size:1.35rem; letter-spacing:-.01em; }
+.logo-mark{ width:30px; height:30px; }
+.nav-links{ display:flex; align-items:center; gap:2.1rem; }
+.nav-link{ font-weight:600; font-size:.98rem; color: var(--text-muted); position:relative; padding:.4rem 0; }
+.nav-link:hover{ color: var(--text); }
+.nav-link.is-active{ color: var(--text); }
+.nav-link.is-active::after{ content:''; position:absolute; left:0; right:0; bottom:-4px; height:2px; background: var(--accent); border-radius:2px; }
+.nav-right{ display:flex; align-items:center; gap:1rem; }
+.mobile-menu-btn{ display:none; }
+#mobile-menu{
+  position:fixed; inset:var(--nav-h) 0 0 0; background: var(--bg); z-index:390; padding:2rem 1.5rem;
+  transform: translateY(-12px); opacity:0; pointer-events:none; transition: all var(--dur-base) var(--ease-out);
+  display:flex; flex-direction:column; gap:.5rem;
+}
+#mobile-menu.is-open{ transform:translateY(0); opacity:1; pointer-events:auto; }
+#mobile-menu .nav-link{ font-size:1.3rem; padding:1rem 0; border-bottom:1px solid var(--border); }
+
+@media (max-width:900px){
+  .nav-links{ display:none; }
+  .mobile-menu-btn{ display:inline-flex; }
+  .nav-cta-desktop{ display:none; }
+}
+</style>
+<style>
+/* ---------- Page mechanics ---------- */
+.page{ display:none; }
+.page.is-active{ display:block; }
+#app{ padding-top: var(--nav-h); min-height:70vh; }
+
+/* ---------- Hero ---------- */
+.hero{ position:relative; min-height: calc(100vh - var(--nav-h)); display:flex; align-items:center; overflow:hidden; }
+#hero-canvas{ position:absolute; inset:0; width:100%; height:100%; z-index:0; }
+.hero-scrim{ position:absolute; inset:0; z-index:1; background: radial-gradient(60% 50% at 50% 40%, rgb(var(--paper) / 0) 0%, rgb(var(--paper) / .55) 78%, rgb(var(--paper)) 100%); pointer-events:none; }
+[data-theme="dark"] .hero-scrim{ background: radial-gradient(60% 50% at 50% 40%, rgb(var(--ink) / 0) 0%, rgb(var(--ink) / .6) 78%, rgb(var(--ink)) 100%); }
+.hero-content{ position:relative; z-index:2; text-align:center; width:100%; padding: 4rem 1.5rem 3rem; }
+.hero-eyebrow{ display:inline-flex; margin-bottom:1.6rem; }
+.hero h1{ max-width:16ch; margin:0 auto 1.4rem; }
+.hero-sub{ font-size: clamp(1.05rem, 1.6vw, 1.3rem); max-width:44ch; margin:0 auto 2.4rem; }
+.hero-actions{ display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; }
+.scroll-cue{ position:absolute; bottom:2.2rem; left:50%; transform:translateX(-50%); z-index:2; display:flex; flex-direction:column; align-items:center; gap:.5rem; color: var(--text-faint); font-size:.78rem; letter-spacing:.1em; text-transform:uppercase; font-family: var(--font-mono); }
+.scroll-cue-line{ width:1.5px; height:34px; background: linear-gradient(var(--text-faint), transparent); animation: scrollpulse 2.2s ease-in-out infinite; }
+@keyframes scrollpulse{ 0%,100%{ opacity:.3 } 50%{ opacity:1 } }
+
+/* ---------- Section basics ---------- */
+.section{ padding: 7rem 0; }
+.section-tight{ padding: 4.5rem 0; }
+.section-sunken{ background: var(--bg-sunken); }
+.section-head{ max-width:640px; margin-bottom:3.2rem; }
+.section-head.center{ margin-left:auto; margin-right:auto; text-align:center; }
+.eyebrow{ font-family: var(--font-mono); font-size:.8rem; text-transform:uppercase; letter-spacing:.12em; color: var(--accent); font-weight:600; margin-bottom:.9rem; display:block; }
+.reveal{ opacity:0; transform: translateY(28px); transition: opacity .8s var(--ease-out), transform .8s var(--ease-out); }
+.reveal.is-visible{ opacity:1; transform:none; }
+
+/* ---------- How it works ---------- */
+.how-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:2rem; counter-reset: step; }
+.how-card{ padding:2.2rem 1.9rem; }
+.how-num{ font-family: var(--font-mono); font-size:.95rem; color: var(--accent); font-weight:700; margin-bottom:1.4rem; }
+.how-card h3{ margin-bottom:.7rem; }
+
+/* ---------- Examples & templates preview ---------- */
+.chip-grid{ display:flex; flex-wrap:wrap; gap:.9rem; }
+.example-card{ cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:1rem; text-align:left; }
+.example-card .arrow{ flex-shrink:0; opacity:.4; transition: all var(--dur-fast) var(--ease-out); }
+.example-card:hover .arrow{ opacity:1; transform: translateX(4px); color: var(--accent); }
+.examples-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:1rem; }
+
+.templates-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem; }
+.template-card{ cursor:pointer; }
+.template-icon{ width:52px; height:52px; border-radius: var(--radius-md); background: rgb(var(--signal) / .12); color:var(--accent); display:flex; align-items:center; justify-content:center; margin-bottom:1.3rem; }
+.template-card h3{ margin-bottom:.5rem; }
+.template-card p{ font-size:.95rem; margin-bottom:1.3rem; }
+.template-crit{ display:flex; flex-wrap:wrap; gap:.4rem; }
+.mini-tag{ font-size:.76rem; padding:.28rem .65rem; border-radius:99px; background: var(--surface); color: var(--text-muted); }
+
+/* ---------- Immersive dark section ---------- */
+.immersive{ position:relative; background: rgb(var(--ink)); color: rgb(var(--paper)); overflow:hidden; padding:9rem 0; }
+.immersive p{ color: rgb(var(--paper) / .62); }
+#immersive-canvas{ position:absolute; inset:0; width:100%; height:100%; }
+.immersive-content{ position:relative; z-index:2; text-align:center; max-width:640px; margin:0 auto; }
+.immersive h2{ color:#fff; margin-bottom:1.2rem; }
+.immersive .btn-primary{ margin-top:2rem; }
+
+/* ---------- Final CTA ---------- */
+.final-cta{ text-align:center; }
+.final-cta h2{ margin-bottom:1rem; }
+.final-cta p{ max-width:46ch; margin:0 auto 2.3rem; }
+
+/* ---------- Footer ---------- */
+footer{ border-top:1px solid var(--border); padding:4rem 0 2.5rem; background: var(--bg-sunken); }
+.footer-top{ display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:3rem; margin-bottom:3rem; }
+.footer-brand p{ margin-top:1rem; font-size:.92rem; max-width:32ch; }
+.footer-col h4{ font-size:.85rem; text-transform:uppercase; letter-spacing:.08em; margin-bottom:1.1rem; color: var(--text-faint); }
+.footer-col ul{ display:flex; flex-direction:column; gap:.75rem; }
+.footer-col a, .footer-col button{ font-size:.95rem; color: var(--text-muted); text-align:left; }
+.footer-col a:hover, .footer-col button:hover{ color: var(--accent); }
+.footer-bottom{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; padding-top:2rem; border-top:1px solid var(--border); font-size:.88rem; color: var(--text-faint); }
+.footer-credit{ font-weight:600; color: var(--text-muted); }
+.footer-credit strong{ color: var(--text); }
+</style>
+<style>
+/* ---------- Wizard (Créer une décision) ---------- */
+.wizard-shell{ padding: 3rem 0 6rem; min-height: calc(100vh - var(--nav-h)); }
+.wizard-head{ text-align:center; margin-bottom:2.6rem; }
+.wizard-progress{ display:flex; align-items:center; justify-content:center; gap:.6rem; max-width:520px; margin:0 auto 2.8rem; }
+.wp-step{ flex:1; height:5px; border-radius:99px; background: var(--surface); position:relative; }
+.wp-step::after{ content:''; position:absolute; inset:0; border-radius:99px; background: var(--accent); width:0%; transition: width .5s var(--ease-out); }
+.wp-step.is-done::after, .wp-step.is-current::after{ width:100%; }
+.wp-step.is-current::after{ width:55%; }
+.wp-labels{ display:flex; justify-content:space-between; max-width:520px; margin:0 auto 0; font-size:.78rem; color: var(--text-faint); font-family: var(--font-mono); }
+
+.wizard-step{ display:none; max-width:720px; margin:0 auto; }
+.wizard-step.is-active{ display:block; animation: stepIn .5s var(--ease-out); }
+@keyframes stepIn{ from{ opacity:0; transform: translateY(16px);} to{ opacity:1; transform:none; } }
+.wizard-step h2{ text-align:center; margin-bottom:.6rem; }
+.wizard-step > p.step-sub{ text-align:center; margin-bottom:2.4rem; }
+
+.suggestion-row{ display:flex; flex-wrap:wrap; gap:.7rem; justify-content:center; margin-top:1.6rem; }
+
+.option-row, .criterion-row{
+  display:flex; align-items:center; gap:.9rem; background: var(--bg-elevated); border:1.5px solid var(--border);
+  border-radius: var(--radius-md); padding:1rem 1.1rem; margin-bottom:.9rem; transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+}
+.option-row:focus-within, .criterion-row:focus-within{ border-color: var(--accent); box-shadow: 0 0 0 4px rgb(var(--signal)/.12); }
+.row-drag{ display:flex; flex-direction:column; gap:2px; color: var(--text-faint); flex-shrink:0; }
+.row-drag button{ width:26px; height:20px; display:flex; align-items:center; justify-content:center; border-radius:6px; }
+.row-drag button:hover{ background: var(--surface); color:var(--text); }
+.row-input{ flex:1; border:none; background:none; font-size:1.05rem; font-weight:600; min-width:0; padding:.4rem 0; }
+.row-input:focus{ outline:none; }
+.row-remove{ width:38px; height:38px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; color: var(--text-faint); }
+.row-remove:hover{ background: rgb(214 69 69 / .12); color:#d64545; }
+.option-badge{ width:34px; height:34px; border-radius:50%; background: rgb(var(--signal)/.12); color:var(--accent); font-family:var(--font-mono); font-weight:700; font-size:.85rem; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+
+.criterion-row{ flex-wrap:wrap; }
+.criterion-top{ display:flex; align-items:center; gap:.9rem; width:100%; }
+.criterion-slider-wrap{ width:100%; padding-left:2.7rem; margin-top:.3rem; }
+
+.add-row-btn{ width:100%; padding:1.1rem; border-radius: var(--radius-md); border:1.5px dashed var(--border-strong); color: var(--text-muted); font-weight:600; display:flex; align-items:center; justify-content:center; gap:.5rem; transition: all var(--dur-fast); margin-top:.4rem; }
+.add-row-btn:hover{ border-color: var(--accent); color: var(--accent); background: rgb(var(--signal)/.05); }
+.add-row-btn:disabled{ opacity:.35; cursor:not-allowed; }
+.limit-note{ text-align:center; font-size:.85rem; color: var(--text-faint); margin-top:.9rem; }
+
+.wizard-nav{ display:flex; justify-content:space-between; align-items:center; margin-top:2.6rem; max-width:720px; margin-left:auto; margin-right:auto; gap:1rem; }
+.step-error{ text-align:center; color:#d64545; font-size:.9rem; margin-top:1rem; min-height:1.2rem; }
+
+/* Rating grid (step 4) */
+#rating-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(260px,1fr)); gap:1.4rem; }
+.rating-card{ background: var(--bg-elevated); border:1.5px solid var(--border); border-radius: var(--radius-lg); overflow:hidden; }
+.rating-card-head{ display:flex; align-items:center; gap:.8rem; padding:1.2rem 1.4rem; background: var(--bg-sunken); cursor:pointer; }
+.rating-card-head h4{ font-size:1.1rem; flex:1; }
+.rating-card-head svg{ transition: transform var(--dur-fast); flex-shrink:0; color: var(--text-faint); }
+.rating-card.is-collapsed .rating-card-head svg{ transform: rotate(-90deg); }
+.rating-card-body{ padding:1.3rem 1.4rem 1.5rem; display:flex; flex-direction:column; gap:1.3rem; }
+.rating-card.is-collapsed .rating-card-body{ display:none; }
+.rating-item-label{ display:flex; justify-content:space-between; font-size:.92rem; font-weight:600; margin-bottom:.55rem; }
+.rating-item-label .imp{ font-family:var(--font-mono); font-weight:500; color: var(--text-faint); font-size:.8rem; }
+
+/* Calculating overlay */
+#calculating-overlay{
+  position:fixed; inset:0; background: rgb(var(--ink) / .97); z-index:3000; display:none; align-items:center; justify-content:center; flex-direction:column; color:#fff;
+}
+#calculating-overlay.is-active{ display:flex; }
+.calc-cards{ display:flex; gap:1rem; margin-bottom:2.4rem; }
+.calc-chip{ width:64px; height:84px; border-radius:14px; background: rgb(255 255 255 / .08); border:1px solid rgb(255 255 255 / .16); animation: calcFloat 1.6s ease-in-out infinite; }
+.calc-chip:nth-child(2){ animation-delay:.15s; }
+.calc-chip:nth-child(3){ animation-delay:.3s; }
+.calc-chip:nth-child(4){ animation-delay:.45s; }
+@keyframes calcFloat{ 0%,100%{ transform:translateY(0); opacity:.5; } 50%{ transform:translateY(-14px); opacity:1; background:rgb(var(--signal-soft)/.35); } }
+#calculating-text{ font-family: var(--font-mono); letter-spacing:.06em; font-size:1rem; color: rgb(255 255 255 / .75); }
+</style>
+<style>
+/* ---------- Result page ---------- */
+.result-shell{ padding:3rem 0 6rem; }
+.result-top{ text-align:center; margin-bottom:3rem; }
+.result-top .eyebrow{ justify-content:center; display:flex; }
+.result-title{ font-size:.98rem; color:var(--text-faint); margin-bottom:.4rem; }
+.winner-card{
+  max-width:620px; margin:0 auto 3.5rem; text-align:center; padding:3rem 2rem; position:relative; overflow:hidden;
+  background: linear-gradient(180deg, var(--bg-elevated), var(--bg-sunken));
+}
+.winner-crown{ font-size:1rem; margin-bottom:1rem; }
+.winner-name{ font-size:clamp(1.8rem,4vw,2.6rem); margin-bottom:2rem; }
+.score-ring-wrap{ position:relative; width:200px; height:200px; margin:0 auto 1.6rem; }
+.score-ring-wrap svg{ width:100%; height:100%; transform:rotate(-90deg); }
+.score-ring-bg{ fill:none; stroke: var(--border); stroke-width:10; }
+.score-ring-fill{ fill:none; stroke: var(--accent); stroke-width:10; stroke-linecap:round; transition: stroke-dashoffset 1.4s var(--ease-out); }
+.score-num{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.score-num .n{ font-family:var(--font-mono); font-weight:700; font-size:2.6rem; line-height:1; }
+.score-num .d{ font-size:.85rem; color:var(--text-faint); margin-top:.3rem; }
+.winner-actions{ display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; margin-top:1rem; }
+
+.why-section{ max-width:640px; margin:0 auto 3.5rem; }
+.why-list{ display:flex; flex-direction:column; gap:.9rem; margin-top:1.4rem; }
+.why-item{ display:flex; align-items:flex-start; gap:.9rem; padding:1.1rem 1.3rem; background: var(--bg-elevated); border:1px solid var(--border); border-radius: var(--radius-md); opacity:0; transform: translateX(-10px); animation: whyIn .5s var(--ease-out) forwards; }
+@keyframes whyIn{ to{ opacity:1; transform:none; } }
+.why-item svg{ color: var(--accent); flex-shrink:0; margin-top:2px; }
+
+.compare-toggle-row{ display:flex; justify-content:center; margin-bottom:2rem; }
+.comparison-list{ display:flex; flex-direction:column; gap:1rem; max-width:720px; margin:0 auto 3.5rem; }
+.comp-row{ display:flex; align-items:center; gap:1.2rem; padding:1.2rem 1.4rem; border:1.5px solid var(--border); border-radius: var(--radius-md); background: var(--bg-elevated); }
+.comp-row.is-winner{ border-color: rgb(var(--signal)/.5); box-shadow: 0 0 0 3px rgb(var(--signal)/.1); }
+.comp-rank{ font-family: var(--font-mono); font-weight:700; color: var(--text-faint); width:1.6rem; flex-shrink:0; }
+.comp-row.is-winner .comp-rank{ color: var(--accent); }
+.comp-name{ flex:1; font-weight:700; font-size:1.05rem; }
+.comp-bar-wrap{ flex:2; }
+.comp-score{ font-family: var(--font-mono); font-weight:700; width:3.4rem; text-align:right; }
+
+.criteria-detail{ max-width:640px; margin:0 auto 3.5rem; }
+.crit-detail-row{ margin-bottom:1.3rem; }
+.crit-detail-label{ display:flex; justify-content:space-between; margin-bottom:.5rem; font-size:.95rem; font-weight:600; }
+.crit-detail-label span:last-child{ font-family:var(--font-mono); color: var(--text-muted); font-weight:500; }
+
+.compare-detail-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:1.4rem; max-width:900px; margin: 0 auto 3.5rem; }
+.compare-detail-card{ padding:1.6rem; }
+.compare-detail-card h4{ margin-bottom:1rem; display:flex; justify-content:space-between; align-items:center; }
+.compare-detail-card h4 .sc{ font-family:var(--font-mono); color:var(--accent); }
+
+.result-actions-final{ display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; }
+
+/* ---------- History page ---------- */
+.history-shell{ padding:3rem 0 6rem; }
+.history-head{ display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:2.4rem; flex-wrap:wrap; gap:1rem; }
+.history-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(300px,1fr)); gap:1.4rem; }
+.history-card{ text-align:left; cursor:pointer; }
+.history-card-top{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:1rem; gap:.6rem; }
+.history-card-top h4{ font-size:1.1rem; flex:1; }
+.history-date{ font-family:var(--font-mono); font-size:.78rem; color: var(--text-faint); }
+.history-winner{ display:flex; align-items:center; justify-content:space-between; padding-top:1rem; border-top:1px solid var(--border); }
+.history-winner-name{ font-weight:600; }
+.history-winner-score{ font-family:var(--font-mono); color:var(--accent); font-weight:700; }
+.history-card-actions{ display:flex; justify-content:flex-end; margin-top:.8rem; }
+.empty-state{ text-align:center; padding:5rem 1.5rem; max-width:440px; margin:0 auto; }
+.empty-state .icon-wrap{ width:76px; height:76px; border-radius:50%; background: var(--surface); display:flex; align-items:center; justify-content:center; margin:0 auto 1.6rem; color: var(--text-faint); }
+.empty-state h3{ margin-bottom:.7rem; }
+.empty-state p{ margin-bottom:1.8rem; }
+
+/* ---------- Templates & About pages ---------- */
+.page-head{ text-align:center; padding:3rem 0 1rem; max-width:640px; margin:0 auto; }
+.templates-shell{ padding-bottom:6rem; }
+.templates-grid-full{ display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem; padding:3rem 0 6rem; }
+.about-shell{ max-width:680px; margin:0 auto; padding:3rem 0 6rem; }
+.about-shell h2{ margin:2.4rem 0 1rem; }
+.about-shell p{ margin-bottom:1.1rem; font-size:1.05rem; }
+.philosophy-quote{ font-family: var(--font-display); font-size:1.5rem; font-weight:700; color:var(--text); border-left:3px solid var(--accent); padding-left:1.4rem; margin:2rem 0; line-height:1.4; }
+</style>
+<style>
+/* ---------- Legal modal ---------- */
+#modal-overlay{
+  position:fixed; inset:0; background: rgb(0 0 0 / .55); backdrop-filter: blur(4px); z-index:2000;
+  display:none; align-items:center; justify-content:center; padding:1.5rem;
+}
+#modal-overlay.is-open{ display:flex; }
+.legal-modal{
+  background: var(--bg-elevated); border-radius: var(--radius-lg); max-width:640px; width:100%; max-height:82vh;
+  display:flex; flex-direction:column; box-shadow: var(--shadow-2); transform: scale(.96) translateY(10px); opacity:0;
+  transition: all var(--dur-base) var(--ease-out);
+}
+#modal-overlay.is-open .legal-modal{ transform:none; opacity:1; }
+.legal-modal-head{ display:flex; align-items:center; justify-content:space-between; padding:1.6rem 1.8rem; border-bottom:1px solid var(--border); }
+.legal-modal-head h3{ font-size:1.3rem; }
+.legal-modal-body{ padding:1.8rem; overflow-y:auto; font-size:.96rem; color:var(--text-muted); }
+.legal-modal-body h4{ color:var(--text); font-size:1.02rem; margin:1.5rem 0 .6rem; font-family:var(--font-body); font-weight:700; }
+.legal-modal-body h4:first-child{ margin-top:0; }
+.legal-modal-body p{ margin-bottom:.9rem; line-height:1.65; }
+.legal-modal-body .placeholder{ background: rgb(var(--signal)/.12); color: var(--accent); padding:.1rem .4rem; border-radius:5px; font-family:var(--font-mono); font-size:.85em; }
+.legal-modal-body ul{ list-style:disc; padding-left:1.3rem; margin-bottom:.9rem; }
+.legal-modal-body li{ margin-bottom:.4rem; line-height:1.6; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 980px){
+  .footer-top{ grid-template-columns:1fr 1fr; gap:2.4rem; }
+  .templates-grid, .templates-grid-full{ grid-template-columns:repeat(2,1fr); }
+  .how-grid{ grid-template-columns:1fr; gap:1.4rem; }
+}
+@media (max-width: 720px){
+  :root{ --nav-h:68px; }
+  .section{ padding:4.5rem 0; }
+  .footer-top{ grid-template-columns:1fr; gap:2rem; }
+  .examples-grid{ grid-template-columns:1fr; }
+  .templates-grid, .templates-grid-full{ grid-template-columns:1fr; }
+  .hero-actions{ flex-direction:column; width:100%; }
+  .hero-actions .btn{ width:100%; }
+  .wizard-nav{ flex-wrap:wrap; }
+  .comp-row{ flex-wrap:wrap; }
+  .comp-name{ width:100%; order:-1; }
+  .footer-bottom{ flex-direction:column; align-items:flex-start; }
+}
+@media (max-width:480px){
+  .btn{ font-size:.95rem; padding:.95rem 1.4rem; }
+  .score-ring-wrap{ width:170px; height:170px; }
+}
+</style>
+</head>
+<body data-theme="light">
+<a href="#app" class="skip-link">Aller au contenu principal</a>
+
+<div id="cursor-ring" aria-hidden="true"></div>
+<div id="cursor-dot" aria-hidden="true"></div>
+
+<!-- ===================== INTRO LOADER ===================== -->
+<div id="loader" aria-hidden="true">
+  <canvas id="intro-canvas"></canvas>
+  <div>
+    <div class="loader-word" id="loader-word">DECIDELY</div>
+  </div>
+  <div class="loader-status" id="loader-status">Confusion</div>
+  <button class="skip-intro" id="skip-intro-btn">Passer l'intro →</button>
+</div>
+
+<!-- ===================== NAVBAR ===================== -->
+<header id="navbar">
+  <div class="container nav-inner">
+    <a href="#/" class="logo" data-nav="home" aria-label="DECIDELY — retour à l'accueil">
+      <svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="15" fill="currentColor" style="color:rgb(var(--signal))"/><circle cx="20" cy="28" r="8" fill="currentColor"/><circle cx="80" cy="28" r="8" fill="currentColor"/><circle cx="20" cy="72" r="8" fill="currentColor"/><circle cx="80" cy="72" r="8" fill="currentColor"/></svg>
+      DECIDELY
+    </a>
+    <nav class="nav-links" aria-label="Navigation principale">
+      <a href="#/" class="nav-link" data-nav="home">Accueil</a>
+      <a href="#/templates" class="nav-link" data-nav="templates">Modèles</a>
+      <a href="#/decisions" class="nav-link" data-nav="history">Mes décisions</a>
+      <a href="#/about" class="nav-link" data-nav="about">À propos</a>
+    </nav>
+    <div class="nav-right">
+      <button class="switch" id="theme-toggle" role="switch" aria-checked="false" aria-label="Activer le mode sombre"></button>
+      <a href="#/decide" class="btn btn-primary nav-cta-desktop">Créer une décision</a>
+      <button class="btn-icon mobile-menu-btn" id="mobile-menu-btn" aria-label="Ouvrir le menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div id="mobile-menu">
+  <a href="#/" class="nav-link" data-nav="home">Accueil</a>
+  <a href="#/templates" class="nav-link" data-nav="templates">Modèles</a>
+  <a href="#/decisions" class="nav-link" data-nav="history">Mes décisions</a>
+  <a href="#/about" class="nav-link" data-nav="about">À propos</a>
+  <a href="#/decide" class="btn btn-primary btn-block" style="margin-top:1.5rem;">Créer une décision</a>
+</div>
+
+<main id="app" tabindex="-1">
+
+<!-- ===================== PAGE: HOME ===================== -->
+<section class="page is-active" id="page-home">
+
+  <div class="hero">
+    <canvas id="hero-canvas" aria-hidden="true"></canvas>
+    <div class="hero-scrim"></div>
+    <div class="hero-content">
+      <span class="badge badge-accent hero-eyebrow">Aide à la décision, sans blabla</span>
+      <h1>Tu hésites entre quoi ?</h1>
+      <p class="hero-sub">Ajoute tes options, dis ce qui compte pour toi, et DECIDELY t'aide à voir clairement laquelle te correspond le mieux.</p>
+      <div class="hero-actions">
+        <a href="#/decide" class="btn btn-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Créer une décision
+        </a>
+        <a href="#how-it-works" class="btn btn-secondary" data-scroll="how-it-works">Voir comment ça marche</a>
+      </div>
+    </div>
+    <div class="scroll-cue"><span>Découvrir</span><span class="scroll-cue-line"></span></div>
+  </div>
+
+  <section class="section" id="how-it-works">
+    <div class="container">
+      <div class="section-head center reveal">
+        <span class="eyebrow">Comment ça marche</span>
+        <h2>Trois étapes, un choix plus clair</h2>
+      </div>
+      <div class="how-grid">
+        <div class="card how-card reveal">
+          <div class="how-num">01 — Ajouter</div>
+          <h3>Ajoute tes options</h3>
+          <p>Une destination, un ordinateur, un projet... liste tout ce que tu hésites à choisir, de 2 à 8 options.</p>
+        </div>
+        <div class="card how-card reveal">
+          <div class="how-num">02 — Prioriser</div>
+          <h3>Définis ce qui compte</h3>
+          <p>Prix, qualité, distance, plaisir... indique tes critères et leur importance réelle pour toi.</p>
+        </div>
+        <div class="card how-card reveal">
+          <div class="how-num">03 — Décider</div>
+          <h3>Découvre ton meilleur choix</h3>
+          <p>DECIDELY calcule un score clair pour chaque option et t'explique pourquoi elle ressort.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-sunken">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Exemples</span>
+        <h2>Qu'est-ce que les gens décident ?</h2>
+      </div>
+      <div class="examples-grid" id="examples-grid"><!-- injecté en JS --></div>
+    </div>
+  </section>
+
+  <section class="section" id="templates-preview">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Modèles</span>
+        <h2>Pars d'un modèle prêt à l'emploi</h2>
+      </div>
+      <div class="templates-grid" id="templates-grid-home"><!-- injecté en JS --></div>
+    </div>
+  </section>
+
+  <section class="immersive">
+    <canvas id="immersive-canvas" aria-hidden="true"></canvas>
+    <div class="container immersive-content">
+      <h2 class="reveal">La clarté naît de la comparaison.</h2>
+      <p class="reveal">Quand tout semble possible, DECIDELY t'aide à voir plus clair.</p>
+      <a href="#/decide" class="btn btn-primary reveal">Commencer une décision</a>
+    </div>
+  </section>
+
+  <section class="section final-cta">
+    <div class="container">
+      <h2 class="reveal">Prêt à trancher ?</h2>
+      <p class="reveal">Deux minutes suffisent pour transformer une hésitation en choix assumé.</p>
+      <a href="#/decide" class="btn btn-primary reveal">Créer une décision</a>
+    </div>
+  </section>
+
+</section>
+
+<!-- ===================== PAGE: DECIDE (wizard) ===================== -->
+<section class="page" id="page-decide">
+  <div class="container wizard-shell">
+    <div class="wizard-head">
+      <span class="eyebrow">Nouvelle décision</span>
+      <h2 id="wizard-title">Qu'est-ce que tu veux choisir ?</h2>
+    </div>
+
+    <div class="wizard-progress" role="progressbar" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" aria-label="Étape du parcours">
+      <div class="wp-step is-current" data-step-indicator="1"></div>
+      <div class="wp-step" data-step-indicator="2"></div>
+      <div class="wp-step" data-step-indicator="3"></div>
+      <div class="wp-step" data-step-indicator="4"></div>
+    </div>
+    <div class="wp-labels">
+      <span>Sujet</span><span>Options</span><span>Critères</span><span>Notation</span>
+    </div>
+
+    <!-- Step 1 : Sujet -->
+    <div class="wizard-step is-active" id="step-1" data-step="1">
+      <p class="step-sub">Décris librement ce que tu hésites à choisir. Tu peux aussi partir d'une suggestion.</p>
+      <div class="field">
+        <label class="field-label visually-hidden" for="input-title">Sujet de la décision</label>
+        <input class="input" id="input-title" type="text" maxlength="120" placeholder="Ex. : Je cherche un ordinateur pour mes études et le gaming">
+      </div>
+      <div class="suggestion-row" id="suggestion-chips">
+        <button type="button" class="chip" data-suggestion="Une destination de vacances">Une destination</button>
+        <button type="button" class="chip" data-suggestion="Un nouvel ordinateur">Un ordinateur</button>
+        <button type="button" class="chip" data-suggestion="Un nouveau sport à pratiquer">Un sport</button>
+        <button type="button" class="chip" data-suggestion="Quel projet lancer">Un projet</button>
+        <button type="button" class="chip" data-suggestion="Un cadeau à offrir">Un cadeau</button>
+        <button type="button" class="chip" data-suggestion="">Autre</button>
+      </div>
+    </div>
+
+    <!-- Step 2 : Options -->
+    <div class="wizard-step" id="step-2" data-step="2">
+      <p class="step-sub">Ajoute entre 2 et 8 options à comparer.</p>
+      <div id="options-list"></div>
+      <button type="button" class="add-row-btn" id="btn-add-option">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Ajouter une option
+      </button>
+      <p class="limit-note">2 options minimum, 8 maximum.</p>
+    </div>
+
+    <!-- Step 3 : Critères -->
+    <div class="wizard-step" id="step-3" data-step="3">
+      <p class="step-sub">Ajoute tes critères et règle leur importance réelle pour toi.</p>
+      <div id="criteria-list"></div>
+      <button type="button" class="add-row-btn" id="btn-add-criterion">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Ajouter un critère
+      </button>
+      <p class="limit-note">2 critères minimum, 8 maximum.</p>
+    </div>
+
+    <!-- Step 4 : Notation -->
+    <div class="wizard-step" id="step-4" data-step="4">
+      <p class="step-sub">Pour chaque option, attribue une note de 0 à 10 sur chaque critère.</p>
+      <div id="rating-grid"></div>
+    </div>
+
+    <p class="step-error" id="step-error" role="alert"></p>
+
+    <div class="wizard-nav">
+      <button type="button" class="btn btn-secondary" id="btn-wizard-prev">← Précédent</button>
+      <button type="button" class="btn btn-primary" id="btn-wizard-next">Suivant →</button>
+      <button type="button" class="btn btn-primary" id="btn-see-result" style="display:none;">Voir mon résultat</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CALCULATING OVERLAY ===================== -->
+<div id="calculating-overlay" aria-live="assertive" aria-atomic="true">
+  <div class="calc-cards" aria-hidden="true">
+    <div class="calc-chip"></div><div class="calc-chip"></div><div class="calc-chip"></div><div class="calc-chip"></div>
+  </div>
+  <p id="calculating-text" class="mono">Analyse de tes options...</p>
+</div>
+
+<!-- ===================== PAGE: RESULT ===================== -->
+<section class="page" id="page-result">
+  <div class="container result-shell">
+    <div class="result-top reveal">
+      <span class="eyebrow">Ta décision</span>
+      <p class="result-title" id="result-decision-title">Sujet de la décision</p>
+    </div>
+
+    <div class="card winner-card reveal">
+      <p class="winner-crown">🏆 Option recommandée</p>
+      <h2 class="winner-name" id="result-winner-name">—</h2>
+      <div class="score-ring-wrap">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <circle class="score-ring-bg" cx="100" cy="100" r="86"></circle>
+          <circle class="score-ring-fill" id="score-ring-fill" cx="100" cy="100" r="86" stroke-dasharray="540" stroke-dashoffset="540"></circle>
+        </svg>
+        <div class="score-num">
+          <span class="n mono" id="score-num-value">0</span>
+          <span class="d">sur 100</span>
+        </div>
+      </div>
+      <div class="winner-actions">
+        <button type="button" class="btn btn-primary" id="btn-save-decision">Enregistrer cette décision</button>
+        <a href="#/decide" class="btn btn-secondary" id="btn-new-decision">Nouvelle décision</a>
+      </div>
+    </div>
+
+    <div class="why-section reveal">
+      <h3>Pourquoi cette option ?</h3>
+      <ul class="why-list" id="result-why-list"></ul>
+    </div>
+
+    <div class="compare-toggle-row reveal">
+      <button type="button" class="btn btn-secondary" id="btn-toggle-compare">Comparer les options</button>
+    </div>
+
+    <div class="comparison-list reveal" id="comparison-simple"></div>
+
+    <div class="compare-detail-grid" id="comparison-detail" style="display:none;"></div>
+
+    <div class="criteria-detail reveal">
+      <h3>Détail par critère — <span id="criteria-detail-winner-name"></span></h3>
+      <div id="criteria-detail-list" style="margin-top:1.4rem;"></div>
+    </div>
+
+    <div class="result-actions-final reveal">
+      <a href="#/decisions" class="btn btn-secondary">Voir mes décisions</a>
+      <a href="#/decide" class="btn btn-primary">Créer une nouvelle décision</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PAGE: HISTORY ===================== -->
+<section class="page" id="page-history">
+  <div class="container history-shell">
+    <div class="history-head">
+      <div>
+        <span class="eyebrow">Historique</span>
+        <h2>Mes décisions</h2>
+      </div>
+      <a href="#/decide" class="btn btn-primary">Nouvelle décision</a>
+    </div>
+    <div id="history-content"></div>
+  </div>
+</section>
+
+<!-- ===================== PAGE: TEMPLATES ===================== -->
+<section class="page" id="page-templates">
+  <div class="page-head">
+    <span class="eyebrow">Modèles</span>
+    <h2>Pars d'un modèle prêt à l'emploi</h2>
+    <p>Chaque modèle prérègle des critères pertinents. Tu ajoutes ensuite tes propres options.</p>
+  </div>
+  <div class="container">
+    <div class="templates-grid-full" id="templates-grid-full"></div>
+  </div>
+</section>
+
+<!-- ===================== PAGE: ABOUT ===================== -->
+<section class="page" id="page-about">
+  <div class="container about-shell">
+    <div class="page-head" style="padding-top:1rem;">
+      <span class="eyebrow">Notre philosophie</span>
+      <h2>DECIDELY ne choisit pas à ta place</h2>
+    </div>
+    <p class="philosophy-quote">"L'option qui correspond le mieux à tes priorités" — pas "la meilleure décision universelle".</p>
+    <p>Beaucoup d'outils promettent de te dire quoi faire. DECIDELY fait l'inverse : il t'aide à voir plus clair dans ce que <em>toi</em> tu valorises, puis calcule, de façon transparente, quelle option y correspond le mieux.</p>
+    <p>Pas d'intelligence artificielle qui décide à ta place, pas de boîte noire : chaque score vient d'un calcul simple — la note que tu donnes à une option sur un critère, multipliée par l'importance que tu accordes à ce critère. Tu peux toujours ouvrir le détail et comprendre pourquoi une option arrive en tête.</p>
+    <h2>Comment ça fonctionne, concrètement</h2>
+    <p>Tu ajoutes tes options et tes critères. Tu notes chaque option de 0 à 10 sur chaque critère, et tu règles l'importance de chaque critère. DECIDELY additionne les notes pondérées par l'importance, puis ramène le résultat sur 100.</p>
+    <h2>Tes données t'appartiennent</h2>
+    <p>DECIDELY fonctionne sans compte et sans serveur : tes décisions restent stockées localement, dans ton navigateur. Rien n'est envoyé ailleurs.</p>
+  </div>
+</section>
+</main>
+
+<!-- ===================== FOOTER (global) ===================== -->
+<footer>
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="logo">
+          <svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="15" fill="currentColor" style="color:rgb(var(--signal))"/><circle cx="20" cy="28" r="8" fill="currentColor"/><circle cx="80" cy="28" r="8" fill="currentColor"/><circle cx="20" cy="72" r="8" fill="currentColor"/><circle cx="80" cy="72" r="8" fill="currentColor"/></svg>
+          DECIDELY
+        </div>
+        <p>Une plateforme simple pour comparer tes options et voir plus clair dans tes décisions. Elle ne choisit jamais à ta place.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Produit</h4>
+        <ul>
+          <li><a href="#/decide">Créer une décision</a></li>
+          <li><a href="#/templates">Modèles</a></li>
+          <li><a href="#/decisions">Mes décisions</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>À propos</h4>
+        <ul>
+          <li><a href="#/about">Notre philosophie</a></li>
+          <li><a href="#how-it-works" data-scroll-footer="how-it-works">Comment ça marche</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Informations légales</h4>
+        <ul>
+          <li><button type="button" data-legal="mentions">Mentions légales</button></li>
+          <li><button type="button" data-legal="confidentialite">Politique de confidentialité</button></li>
+          <li><button type="button" data-legal="cgu">Conditions d'utilisation</button></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="footer-year"></span> DECIDELY — Toutes les données restent sur ton appareil.</span>
+      <span class="footer-credit">by <strong>Antonin Limorté</strong></span>
+    </div>
+  </div>
+</footer>
+
+<!-- ===================== LEGAL MODAL ===================== -->
+<div id="modal-overlay" role="presentation">
+  <div class="legal-modal" role="dialog" aria-modal="true" aria-labelledby="legal-modal-title">
+    <div class="legal-modal-head">
+      <h3 id="legal-modal-title">Titre</h3>
+      <button class="btn-icon" id="legal-modal-close" aria-label="Fermer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="legal-modal-body" id="legal-modal-body"><!-- injecté en JS --></div>
+  </div>
+</div>
+
+<div id="toast-region" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+
+/* ================= Storage (safe, falls back to memory) ================= */
+const memoryFallback = {};
+const Store = {
+  get(key){
+    try{ return localStorage.getItem(key); }
+    catch(e){ return (key in memoryFallback) ? memoryFallback[key] : null; }
+  },
+  set(key, value){
+    try{ localStorage.setItem(key, value); }
+    catch(e){ memoryFallback[key] = value; }
+  }
+};
+
+/* ================= Utils ================= */
+const $ = (sel, ctx) => (ctx||document).querySelector(sel);
+const $$ = (sel, ctx) => Array.from((ctx||document).querySelectorAll(sel));
+function uid(prefix){ return (prefix||'id') + '_' + Math.random().toString(36).slice(2,9) + Date.now().toString(36); }
+function clamp(v,min,max){ return Math.max(min, Math.min(max, v)); }
+function lerp(a,b,t){ return a + (b-a)*t; }
+function escapeHTML(str){
+  const div = document.createElement('div');
+  div.textContent = str == null ? '' : String(str);
+  return div.innerHTML;
+}
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
+let activeScenes = [];
+
+/* ================= Toast ================= */
+function toast(message){
+  const region = $('#toast-region');
+  if(!region) return;
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = message;
+  region.appendChild(el);
+  requestAnimationFrame(()=> el.classList.add('is-visible'));
+  setTimeout(()=>{
+    el.classList.remove('is-visible');
+    setTimeout(()=> el.remove(), 400);
+  }, 2600);
+}
+
+/* ================= Theme ================= */
+const Theme = {
+  init(){
+    let saved = Store.get('decidely_theme');
+    if(!saved){ saved = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+    this.apply(saved);
+  },
+  apply(mode){
+    document.body.setAttribute('data-theme', mode);
+    const toggle = $('#theme-toggle');
+    if(toggle) toggle.setAttribute('aria-checked', mode === 'dark' ? 'true' : 'false');
+    Store.set('decidely_theme', mode);
+  },
+  toggle(){
+    const current = document.body.getAttribute('data-theme');
+    this.apply(current === 'dark' ? 'light' : 'dark');
+  }
+};
+
+/* ================= Custom cursor ================= */
+const Cursor = {
+  init(){
+    if(isCoarsePointer) return;
+    const dot = $('#cursor-dot'), ring = $('#cursor-ring');
+    if(!dot || !ring) return;
+    let mx=0, my=0, rx=0, ry=0, started=false;
+    document.addEventListener('mousemove', e=>{
+      mx = e.clientX; my = e.clientY;
+      if(!started){ started = true; document.body.classList.add('cursor-active'); }
+      dot.style.left = mx+'px'; dot.style.top = my+'px';
+      const target = e.target.closest ? e.target.closest('a, button, .card-hover, .chip, input[type="range"], .example-card, .template-card, .history-card') : null;
+      document.body.classList.toggle('cursor-hover', !!target);
+    });
+    (function raf(){
+      rx = lerp(rx, mx, 0.18); ry = lerp(ry, my, 0.18);
+      ring.style.left = rx+'px'; ring.style.top = ry+'px';
+      requestAnimationFrame(raf);
+    })();
+  }
+};
+
+/* ================= 3D scene factory (Three.js) =================
+   Reused for: intro convergence, hero ambient background, immersive section.
+   Fails safe: if WebGL/Three.js is unavailable, .ok is false and callers skip it. */
+function createParticleField(canvas, opts){
+  opts = Object.assign({ count: 18, converge: false }, opts || {});
+  let ok = false, renderer, scene, camera, group;
+  let raf = null, running = false, disposed = false;
+  let mx = 0, my = 0, curRotX = 0, curRotY = 0, startTime = null;
+  const introDuration = 1900;
+
+  function hasWebGL(){
+    try{
+      const c = document.createElement('canvas');
+      return !!(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl')));
+    }catch(e){ return false; }
+  }
+
+  try{
+    if(!window.THREE || !canvas || !hasWebGL()) throw new Error('no webgl / three');
+    renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+    camera.position.z = 12;
+    group = new THREE.Group();
+    scene.add(group);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.45));
+    const l1 = new THREE.PointLight(0x6d3cff, 2.4, 50); l1.position.set(6,5,8); scene.add(l1);
+    const l2 = new THREE.PointLight(0xffffff, 0.7, 50); l2.position.set(-7,-3,6); scene.add(l2);
+
+    const count = isCoarsePointer ? Math.round(opts.count * 0.55) : opts.count;
+    const geoms = [ new THREE.IcosahedronGeometry(1,0), new THREE.OctahedronGeometry(1,0), new THREE.TetrahedronGeometry(1,0) ];
+    const items = [];
+    for(let i=0;i<count;i++){
+      const geo = geoms[i % geoms.length];
+      const accent = (i % 4 === 0);
+      const mat = new THREE.MeshStandardMaterial({ color: accent ? 0x6d3cff : 0x33333d, metalness:0.2, roughness:0.3, transparent:true, opacity: accent ? 0.95 : 0.82 });
+      const mesh = new THREE.Mesh(geo, mat);
+      const endScale = 0.32 + Math.random()*0.5;
+      const endAngle = Math.random()*Math.PI*2;
+      const endRadius = 2.4 + Math.random()*2.6;
+      const endY = (Math.random()-0.5)*3.2;
+      const startAngle = endAngle + (Math.random()-0.5)*2;
+      const startRadius = opts.converge ? endRadius + 8 + Math.random()*6 : endRadius;
+      const startY = opts.converge ? endY + (Math.random()-0.5)*10 : endY;
+      mesh.userData = { endScale, endAngle, endRadius, endY, startAngle, startRadius, startY, spin:(Math.random()-0.5)*0.012, orbitSpeed:0.4+Math.random()*0.6, phase:Math.random()*Math.PI*2 };
+      mesh.scale.setScalar(opts.converge ? 0.001 : endScale);
+      group.add(mesh);
+      items.push(mesh);
+    }
+    group.userData = { items };
+    ok = true;
+    resize();
+  }catch(e){ ok = false; }
+
+  function resize(){
+    if(!ok) return;
+    const w = canvas.clientWidth || (canvas.parentElement && canvas.parentElement.clientWidth) || window.innerWidth;
+    const h = canvas.clientHeight || (canvas.parentElement && canvas.parentElement.clientHeight) || window.innerHeight;
+    renderer.setSize(w, Math.max(h,1), false);
+    camera.aspect = w / Math.max(h,1);
+    camera.updateProjectionMatrix();
+  }
+
+  function tick(ts){
+    if(disposed) return;
+    raf = requestAnimationFrame(tick);
+    if(!running || !ok) return;
+    if(startTime === null) startTime = ts;
+    const elapsed = ts - startTime;
+    const introT = opts.converge ? clamp(elapsed / introDuration, 0, 1) : 1;
+    const eased = 1 - Math.pow(1-introT, 3);
+
+    curRotX = lerp(curRotX, my*0.16, 0.05);
+    curRotY = lerp(curRotY, mx*0.22, 0.05);
+    group.rotation.x = curRotX;
+    group.rotation.y += 0.0016 + curRotY*0.0006;
+
+    group.userData.items.forEach(mesh=>{
+      const u = mesh.userData;
+      const angle = lerp(u.startAngle, u.endAngle, eased) + ts*0.00004*u.orbitSpeed;
+      const radius = lerp(u.startRadius, u.endRadius, eased);
+      const y = lerp(u.startY, u.endY, eased) + Math.sin(ts*0.0005 + u.phase)*0.12;
+      mesh.position.set(Math.cos(angle)*radius, y, Math.sin(angle)*radius - 2 + eased*2);
+      mesh.scale.setScalar(opts.converge ? lerp(0.001, u.endScale, eased) : u.endScale);
+      mesh.rotation.x += u.spin;
+      mesh.rotation.y += u.spin*1.4;
+    });
+
+    renderer.render(scene, camera);
+  }
+
+  if(ok){ raf = requestAnimationFrame(tick); }
+
+  return {
+    ok: ok,
+    start(){ running = true; },
+    stop(){ running = false; },
+    resize: resize,
+    setMouse(nx, ny){ mx = nx; my = ny; },
+    dispose(){ disposed = true; if(raf) cancelAnimationFrame(raf); }
+  };
+}
+
+document.addEventListener('mousemove', function(e){
+  const nx = (e.clientX / window.innerWidth) * 2 - 1;
+  const ny = (e.clientY / window.innerHeight) * 2 - 1;
+  activeScenes.forEach(function(s){ if(s && s.ok) s.setMouse(nx, ny); });
+});
+window.addEventListener('resize', function(){
+  activeScenes.forEach(function(s){ if(s && s.ok) s.resize(); });
+});
+
+/* ================= Intro loader sequence ================= */
+function initLoaderSequence(){
+  const loader = $('#loader');
+  const introCanvas = $('#intro-canvas');
+  const loaderWord = $('#loader-word');
+  const loaderStatus = $('#loader-status');
+  const skipBtn = $('#skip-intro-btn');
+  let finished = false;
+
+  const scene = createParticleField(introCanvas, { count: prefersReducedMotion ? 10 : 20, converge: !prefersReducedMotion });
+  if(scene.ok) scene.start();
+
+  function finish(){
+    if(finished) return;
+    finished = true;
+    loader.classList.add('is-hidden');
+    document.body.classList.remove('no-scroll');
+    if(scene.ok) setTimeout(()=> scene.stop(), 900);
+    setTimeout(()=>{ loader.style.display = 'none'; }, 950);
+  }
+
+  if(prefersReducedMotion){
+    loaderWord.classList.add('is-revealed');
+    loaderStatus.textContent = 'Décision';
+    setTimeout(finish, 450);
+  } else {
+    document.body.classList.add('no-scroll');
+    setTimeout(function(){ loaderWord.classList.add('is-revealed'); }, 300);
+    setTimeout(function(){ loaderStatus.textContent = 'Analyse'; }, 900);
+    setTimeout(function(){ loaderStatus.textContent = 'Décision'; }, 1500);
+    setTimeout(finish, 2350);
+  }
+  skipBtn.addEventListener('click', finish);
+}
+
+function initHeroScene(){
+  const canvas = $('#hero-canvas');
+  if(!canvas) return null;
+  const scene = createParticleField(canvas, { count: prefersReducedMotion ? 8 : (isCoarsePointer?12:18), converge:false });
+  if(scene.ok) scene.start();
+  return scene;
+}
+
+function initImmersiveScene(){
+  const canvas = $('#immersive-canvas');
+  if(!canvas) return null;
+  const scene = createParticleField(canvas, { count: prefersReducedMotion ? 10 : 22, converge:false });
+  if(!scene.ok) return scene;
+  const section = canvas.closest('.immersive');
+  if(section && 'IntersectionObserver' in window){
+    const observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){ if(entry.isIntersecting) scene.start(); else scene.stop(); });
+    }, { threshold: 0.15 });
+    observer.observe(section);
+  } else {
+    scene.start();
+  }
+  return scene;
+}
+
+/* ================= App state ================= */
+function newDraft(){ return { id:null, title:'', options:[], criteria:[], ratings:{} }; }
+const AppState = { draft: newDraft(), decisions: [], currentResultId: null, pendingPrefill: null };
+
+function loadDecisions(){
+  try{
+    const raw = Store.get('decidely_decisions');
+    AppState.decisions = raw ? JSON.parse(raw) : [];
+  }catch(e){ AppState.decisions = []; }
+}
+function saveDecisions(){ Store.set('decidely_decisions', JSON.stringify(AppState.decisions)); }
+
+/* ================= Scoring ================= */
+function computeScores(decision){
+  const totalImportance = decision.criteria.reduce(function(s,c){ return s + c.importance; }, 0) || 1;
+  const maxPerOption = totalImportance * 10;
+  const rows = decision.options.map(function(opt){
+    let raw = 0;
+    decision.criteria.forEach(function(c){
+      const byOpt = decision.ratings[opt.id] || {};
+      const r = (byOpt[c.id] != null) ? byOpt[c.id] : 5;
+      raw += r * c.importance;
+    });
+    return { optionId: opt.id, name: opt.name, score: Math.round((raw / maxPerOption) * 100) };
+  });
+  rows.sort(function(a,b){ return b.score - a.score; });
+  return rows;
+}
+
+function generateWhy(decision, scoresSorted){
+  const reasons = [];
+  const winner = scoresSorted[0];
+  const runnerUp = scoresSorted[1];
+  if(runnerUp){
+    const margin = winner.score - runnerUp.score;
+    if(margin >= 15){ reasons.push('Devance ' + runnerUp.name + ' de ' + margin + ' points : un écart net.'); }
+    else if(margin >= 5){ reasons.push('Devance ' + runnerUp.name + ' de ' + margin + ' points.'); }
+    else { reasons.push('Résultat serré face à ' + runnerUp.name + ' (' + margin + ' point' + (margin>1?'s':'') + " d'écart) : les deux options se valent presque."); }
+  } else {
+    reasons.push('Une seule option comparée pour cette décision.');
+  }
+  const sortedCriteria = decision.criteria.slice().sort(function(a,b){ return b.importance - a.importance; });
+  sortedCriteria.slice(0,2).forEach(function(c){
+    const byOpt = decision.ratings[winner.optionId] || {};
+    const r = byOpt[c.id] != null ? byOpt[c.id] : 5;
+    if(r >= 8){ reasons.push('Très bon score sur « ' + c.name + ' », l\'un de tes critères les plus importants.'); }
+  });
+  let winCount = 0;
+  decision.criteria.forEach(function(c){
+    const winnerVal = (decision.ratings[winner.optionId]||{})[c.id];
+    const winnerR = winnerVal != null ? winnerVal : 5;
+    const isTop = decision.options.every(function(o){
+      if(o.id === winner.optionId) return true;
+      const rv = (decision.ratings[o.id]||{})[c.id];
+      const val = rv != null ? rv : 5;
+      return val <= winnerR;
+    });
+    if(isTop) winCount++;
+  });
+  if(winCount > 0){ reasons.push('Meilleure option sur ' + winCount + ' de tes ' + decision.criteria.length + ' critère' + (decision.criteria.length>1?'s':'') + '.'); }
+  if(reasons.length < 2){ reasons.push('Meilleur équilibre global entre tous tes critères.'); }
+  return reasons.slice(0,4);
+}
+
+/* ================= Templates & examples data ================= */
+const TEMPLATES = [
+  { id:'travel', name:'Voyage', icon:'plane', desc:"Comparer plusieurs destinations de vacances.", criteria:[['Prix',7],['Météo',6],['Activités',7],['Distance',5],['Gastronomie',6]] },
+  { id:'shopping', name:'Achat', icon:'bag', desc:"Comparer plusieurs produits avant d'acheter.", criteria:[['Prix',8],['Qualité',7],['Design',5],['Avis',6]] },
+  { id:'career', name:'Carrière', icon:'briefcase', desc:'Comparer plusieurs choix professionnels.', criteria:[['Salaire',7],['Équilibre vie pro/perso',7],['Évolution',6],['Intérêt du poste',8]] },
+  { id:'lifestyle', name:'Style de vie', icon:'heart', desc:'Choisir une nouvelle activité ou un loisir.', criteria:[['Plaisir',8],['Coût',5],['Temps requis',5],['Accessibilité',6]] },
+  { id:'projects', name:'Projets', icon:'rocket', desc:'Comparer plusieurs idées de projet à lancer.', criteria:[['Potentiel',7],['Faisabilité',7],['Coût de départ',6],['Motivation',8]] },
+  { id:'education', name:'Formation', icon:'book', desc:"Choisir une méthode ou un parcours d'apprentissage.", criteria:[['Coût',6],['Durée',5],['Reconnaissance',6],['Flexibilité',7]] }
+];
+
+const EXAMPLES = [
+  { title:'Quel ordinateur choisir ?', options:['MacBook Pro','Dell XPS','Asus ROG'], criteria:[['Prix',6],['Performance',9],['Autonomie',6],['Design',5]], ratings:[[6,9,8,9],[8,7,6,6],[7,10,5,6]] },
+  { title:'Quelle destination choisir ?', options:['Rome','Londres','Paris'], criteria:[['Prix',6],['Météo',5],['Activités',7],['Distance',5],['Gastronomie',8]], ratings:[[7,8,9,7,10],[6,5,8,8,6],[8,6,8,10,8]] },
+  { title:'Quel sport commencer ?', options:['Escalade','Natation','Course à pied'], criteria:[['Plaisir',8],['Coût',5],['Accessibilité',7]], ratings:[[8,5,6],[7,6,8],[7,9,10]] },
+  { title:'Quel projet lancer ?', options:['Application mobile','Boutique en ligne','Chaîne YouTube'], criteria:[['Potentiel',8],['Faisabilité',6],['Coût de départ',6]], ratings:[[8,6,7],[7,5,4],[7,9,9]] },
+  { title:'Quel téléphone choisir ?', options:['iPhone','Samsung Galaxy','Google Pixel'], criteria:[['Prix',6],['Photo',8],['Autonomie',6],['Écosystème',5]], ratings:[[5,8,7,9],[7,8,7,6],[8,9,6,5]] }
+];
+
+function buildDraftFromExample(ex){
+  const d = newDraft();
+  d.title = ex.title;
+  d.options = ex.options.map(function(name){ return { id: uid('opt'), name: name }; });
+  d.criteria = ex.criteria.map(function(pair){ return { id: uid('crit'), name: pair[0], importance: pair[1] }; });
+  d.ratings = {};
+  d.options.forEach(function(opt, oi){
+    d.ratings[opt.id] = {};
+    d.criteria.forEach(function(c, ci){ d.ratings[opt.id][c.id] = ex.ratings[oi][ci]; });
+  });
+  return d;
+}
+function buildDraftFromTemplate(tpl){
+  const d = newDraft();
+  d.title = tpl.name;
+  d.criteria = tpl.criteria.map(function(pair){ return { id: uid('crit'), name: pair[0], importance: pair[1] }; });
+  d.options = [];
+  d.ratings = {};
+  return d;
+}
+
+/* ================= Render: wizard steps ================= */
+const Render = {};
+
+Render.optionsStep = function(){
+  const list = $('#options-list');
+  list.innerHTML = AppState.draft.options.map(function(opt, idx){
+    return '<div class="option-row">' +
+      '<span class="option-badge">' + (idx+1) + '</span>' +
+      '<input type="text" class="row-input" maxlength="60" value="' + escapeHTML(opt.name) + '" placeholder="Nom de l\'option" data-option-id="' + opt.id + '" aria-label="Nom de l\'option ' + (idx+1) + '">' +
+      '<div class="row-drag">' +
+        '<button type="button" data-move="up" data-option-id="' + opt.id + '" aria-label="Monter" ' + (idx===0?'disabled':'') + '>▲</button>' +
+        '<button type="button" data-move="down" data-option-id="' + opt.id + '" aria-label="Descendre" ' + (idx===AppState.draft.options.length-1?'disabled':'') + '>▼</button>' +
+      '</div>' +
+      '<button type="button" class="row-remove" data-remove-option="' + opt.id + '" aria-label="Supprimer cette option">' +
+        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
+      '</button></div>';
+  }).join('');
+  $('#btn-add-option').disabled = AppState.draft.options.length >= 8;
+};
+
+$('#options-list').addEventListener('input', function(e){
+  if(e.target.matches('[data-option-id]')){
+    const opt = AppState.draft.options.find(function(o){ return o.id === e.target.getAttribute('data-option-id'); });
+    if(opt) opt.name = e.target.value;
+  }
+});
+$('#options-list').addEventListener('click', function(e){
+  const removeBtn = e.target.closest('[data-remove-option]');
+  if(removeBtn){
+    if(AppState.draft.options.length <= 2){ toast('Il faut au moins 2 options.'); return; }
+    const id = removeBtn.getAttribute('data-remove-option');
+    AppState.draft.options = AppState.draft.options.filter(function(o){ return o.id !== id; });
+    delete AppState.draft.ratings[id];
+    Render.optionsStep();
+    return;
+  }
+  const moveBtn = e.target.closest('[data-move]');
+  if(moveBtn){
+    const id = moveBtn.getAttribute('data-option-id');
+    const dir = moveBtn.getAttribute('data-move');
+    const arr = AppState.draft.options;
+    const idx = arr.findIndex(function(o){ return o.id === id; });
+    const swapWith = dir === 'up' ? idx-1 : idx+1;
+    if(swapWith < 0 || swapWith >= arr.length) return;
+    const tmp = arr[idx]; arr[idx] = arr[swapWith]; arr[swapWith] = tmp;
+    Render.optionsStep();
+  }
+});
+$('#btn-add-option').addEventListener('click', function(){
+  if(AppState.draft.options.length >= 8){ toast('8 options maximum.'); return; }
+  AppState.draft.options.push({ id: uid('opt'), name:'' });
+  Render.optionsStep();
+  const inputs = $$('#options-list .row-input');
+  if(inputs.length) inputs[inputs.length-1].focus();
+});
+
+Render.criteriaStep = function(){
+  const list = $('#criteria-list');
+  list.innerHTML = AppState.draft.criteria.map(function(c, idx){
+    const pct = (c.importance-1)/9*100;
+    return '<div class="criterion-row"><div class="criterion-top">' +
+      '<span class="option-badge">' + (idx+1) + '</span>' +
+      '<input type="text" class="row-input" maxlength="40" value="' + escapeHTML(c.name) + '" placeholder="Nom du critère" data-criterion-id="' + c.id + '" aria-label="Nom du critère ' + (idx+1) + '">' +
+      '<button type="button" class="row-remove" data-remove-criterion="' + c.id + '" aria-label="Supprimer ce critère">' +
+        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
+      '</button></div>' +
+      '<div class="criterion-slider-wrap"><div class="slider-row">' +
+        '<span style="font-size:.82rem;color:var(--text-faint);">Peu important</span>' +
+        '<input type="range" class="slider" min="1" max="10" step="1" value="' + c.importance + '" data-importance-id="' + c.id + '" aria-label="Importance de ' + (escapeHTML(c.name)||'ce critère') + '" style="--_pct:' + pct + '%">' +
+        '<span style="font-size:.82rem;color:var(--text-faint);">Très important</span>' +
+        '<span class="slider-value mono">' + c.importance + '</span>' +
+      '</div></div></div>';
+  }).join('');
+  $('#btn-add-criterion').disabled = AppState.draft.criteria.length >= 8;
+};
+
+$('#criteria-list').addEventListener('input', function(e){
+  if(e.target.matches('[data-criterion-id]')){
+    const c = AppState.draft.criteria.find(function(c){ return c.id === e.target.getAttribute('data-criterion-id'); });
+    if(c) c.name = e.target.value;
+  }
+  if(e.target.matches('[data-importance-id]')){
+    const c = AppState.draft.criteria.find(function(c){ return c.id === e.target.getAttribute('data-importance-id'); });
+    if(c){
+      c.importance = parseInt(e.target.value,10);
+      e.target.style.setProperty('--_pct', ((c.importance-1)/9*100)+'%');
+      const valEl = e.target.closest('.slider-row').querySelector('.slider-value');
+      if(valEl) valEl.textContent = c.importance;
+    }
+  }
+});
+$('#criteria-list').addEventListener('click', function(e){
+  const removeBtn = e.target.closest('[data-remove-criterion]');
+  if(removeBtn){
+    if(AppState.draft.criteria.length <= 2){ toast('Il faut au moins 2 critères.'); return; }
+    const id = removeBtn.getAttribute('data-remove-criterion');
+    AppState.draft.criteria = AppState.draft.criteria.filter(function(c){ return c.id !== id; });
+    Object.keys(AppState.draft.ratings).forEach(function(optId){ delete AppState.draft.ratings[optId][id]; });
+    Render.criteriaStep();
+  }
+});
+$('#btn-add-criterion').addEventListener('click', function(){
+  if(AppState.draft.criteria.length >= 8){ toast('8 critères maximum.'); return; }
+  AppState.draft.criteria.push({ id: uid('crit'), name:'', importance:5 });
+  Render.criteriaStep();
+  const inputs = $$('#criteria-list .row-input');
+  if(inputs.length) inputs[inputs.length-1].focus();
+});
+
+Render.ratingStep = function(){
+  const grid = $('#rating-grid');
+  grid.innerHTML = AppState.draft.options.map(function(opt, idx){
+    if(!AppState.draft.ratings[opt.id]) AppState.draft.ratings[opt.id] = {};
+    const critHTML = AppState.draft.criteria.map(function(c){
+      const existing = AppState.draft.ratings[opt.id][c.id];
+      const val = existing != null ? existing : 5;
+      AppState.draft.ratings[opt.id][c.id] = val;
+      return '<div><div class="rating-item-label"><span>' + (escapeHTML(c.name)||'(sans nom)') + '</span><span class="imp">importance ' + c.importance + '/10</span></div>' +
+        '<div class="slider-row"><input type="range" class="slider" min="0" max="10" step="1" value="' + val + '" data-rate-option="' + opt.id + '" data-rate-criterion="' + c.id + '" aria-label="Note de ' + (escapeHTML(opt.name)||'cette option') + ' sur ' + (escapeHTML(c.name)||'ce critère') + '" style="--_pct:' + (val/10*100) + '%">' +
+        '<span class="slider-value mono">' + val + '</span></div></div>';
+    }).join('');
+    return '<div class="rating-card' + (idx>0?' is-collapsed':'') + '">' +
+      '<div class="rating-card-head" data-toggle-card><h4>' + (escapeHTML(opt.name) || ('Option ' + (idx+1))) + '</h4>' +
+      '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></div>' +
+      '<div class="rating-card-body">' + critHTML + '</div></div>';
+  }).join('');
+};
+
+$('#rating-grid').addEventListener('click', function(e){
+  const head = e.target.closest('[data-toggle-card]');
+  if(head) head.closest('.rating-card').classList.toggle('is-collapsed');
+});
+$('#rating-grid').addEventListener('input', function(e){
+  if(e.target.matches('[data-rate-option]')){
+    const optId = e.target.getAttribute('data-rate-option');
+    const critId = e.target.getAttribute('data-rate-criterion');
+    const val = parseInt(e.target.value,10);
+    AppState.draft.ratings[optId][critId] = val;
+    e.target.style.setProperty('--_pct', (val/10*100)+'%');
+    const valEl = e.target.closest('.slider-row').querySelector('.slider-value');
+    if(valEl) valEl.textContent = val;
+  }
+});
+
+/* ================= Wizard controller ================= */
+const Wizard = {
+  currentStep: 1,
+  goToStep(n){
+    this.currentStep = n;
+    $$('.wizard-step').forEach(function(s){ s.classList.toggle('is-active', parseInt(s.dataset.step,10)===n); });
+    $$('.wp-step').forEach(function(s){
+      const idx = parseInt(s.dataset.stepIndicator,10);
+      s.classList.toggle('is-done', idx < n);
+      s.classList.toggle('is-current', idx === n);
+    });
+    $('#step-error').textContent = '';
+    $('#btn-wizard-prev').style.visibility = n===1 ? 'hidden' : 'visible';
+    $('#btn-wizard-next').style.display = n < 4 ? 'inline-flex' : 'none';
+    $('#btn-see-result').style.display = n === 4 ? 'inline-flex' : 'none';
+    const titles = { 1:"Qu'est-ce que tu veux choisir ?", 2:'Quelles sont tes options ?', 3:"Qu'est-ce qui compte le plus pour toi ?", 4:'Note chaque option' };
+    $('#wizard-title').textContent = titles[n];
+    $('.wizard-progress').setAttribute('aria-valuenow', n);
+    if(n===2) Render.optionsStep();
+    if(n===3) Render.criteriaStep();
+    if(n===4) Render.ratingStep();
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+  },
+  validate(n){
+    if(n===1 && !AppState.draft.title.trim()){ $('#step-error').textContent = 'Décris en quelques mots ce que tu hésites à choisir.'; return false; }
+    if(n===2){
+      if(AppState.draft.options.length < 2){ $('#step-error').textContent = 'Ajoute au moins 2 options.'; return false; }
+      if(AppState.draft.options.some(function(o){ return !o.name.trim(); })){ $('#step-error').textContent = 'Donne un nom à chaque option.'; return false; }
+    }
+    if(n===3){
+      if(AppState.draft.criteria.length < 2){ $('#step-error').textContent = 'Ajoute au moins 2 critères.'; return false; }
+      if(AppState.draft.criteria.some(function(c){ return !c.name.trim(); })){ $('#step-error').textContent = 'Donne un nom à chaque critère.'; return false; }
+    }
+    return true;
+  },
+  next(){ if(this.validate(this.currentStep) && this.currentStep < 4) this.goToStep(this.currentStep+1); },
+  prev(){ if(this.currentStep > 1) this.goToStep(this.currentStep-1); },
+  reset(prefill){
+    AppState.draft = prefill || newDraft();
+    $('#input-title').value = AppState.draft.title;
+    $$('#suggestion-chips .chip').forEach(function(c){ c.classList.remove('is-active'); });
+    this.goToStep(1);
+  },
+  finish(){
+    if(AppState.draft.options.filter(function(o){ return o.name.trim(); }).length < 2){ $('#step-error').textContent = 'Ajoute au moins 2 options.'; return; }
+    const overlay = $('#calculating-overlay');
+    overlay.classList.add('is-active');
+    const messages = ['Analyse de tes options...', 'Pondération de tes critères...', 'Ta décision devient plus claire...'];
+    let i = 0;
+    $('#calculating-text').textContent = messages[0];
+    const interval = setInterval(function(){ i++; if(i < messages.length) $('#calculating-text').textContent = messages[i]; }, 500);
+    setTimeout(function(){
+      clearInterval(interval);
+      overlay.classList.remove('is-active');
+      AppState.currentResultId = 'draft';
+      Router.go('result');
+    }, 1650);
+  }
+};
+
+$('#input-title').addEventListener('input', function(e){ AppState.draft.title = e.target.value; });
+$$('#suggestion-chips .chip').forEach(function(chip){
+  chip.addEventListener('click', function(){
+    $$('#suggestion-chips .chip').forEach(function(c){ c.classList.remove('is-active'); });
+    chip.classList.add('is-active');
+    const val = chip.getAttribute('data-suggestion');
+    if(val){ $('#input-title').value = val; AppState.draft.title = val; }
+    else { $('#input-title').focus(); }
+  });
+});
+$('#btn-wizard-next').addEventListener('click', function(){ Wizard.next(); });
+$('#btn-wizard-prev').addEventListener('click', function(){ Wizard.prev(); });
+$('#btn-see-result').addEventListener('click', function(){ Wizard.finish(); });
+
+/* ================= Render: result page ================= */
+function getDecisionById(id){
+  if(id === 'draft') return AppState.draft;
+  return AppState.decisions.find(function(d){ return d.id === id; });
+}
+
+function animateCount(el, target){
+  if(prefersReducedMotion){ el.textContent = target; return; }
+  const duration = 1200;
+  const startTime = performance.now();
+  function step(ts){
+    const p = clamp((ts-startTime)/duration, 0, 1);
+    const eased = 1-Math.pow(1-p,3);
+    el.textContent = Math.round(lerp(0, target, eased));
+    if(p<1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+Render.result = function(){
+  const decision = getDecisionById(AppState.currentResultId);
+  if(!decision){ Router.go('home'); return; }
+  const scores = decision.savedScores || computeScores(decision);
+  const winner = scores[0];
+  $('#result-decision-title').textContent = decision.title ? ('Ta décision : ' + decision.title) : 'Ta décision';
+  $('#result-winner-name').textContent = winner.name || '(sans nom)';
+  $('#criteria-detail-winner-name').textContent = winner.name || '';
+
+  const circumference = 540;
+  const ring = $('#score-ring-fill');
+  ring.style.strokeDashoffset = circumference;
+  const offset = circumference - (circumference * clamp(winner.score,0,100) / 100);
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ ring.style.strokeDashoffset = offset; }); });
+  animateCount($('#score-num-value'), winner.score);
+
+  const why = generateWhy(decision, scores);
+  $('#result-why-list').innerHTML = why.map(function(r,i){
+    return '<li class="why-item" style="animation-delay:' + (i*0.12) + 's"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg><span>' + escapeHTML(r) + '</span></li>';
+  }).join('');
+
+  $('#comparison-simple').innerHTML = scores.map(function(s,i){
+    return '<div class="comp-row ' + (i===0?'is-winner':'') + '">' +
+      '<span class="comp-rank mono">' + (i+1) + '</span>' +
+      '<span class="comp-name">' + (escapeHTML(s.name)||'(sans nom)') + '</span>' +
+      '<div class="comp-bar-wrap"><div class="pbar"><div class="pbar-fill" style="width:' + clamp(s.score,0,100) + '%"></div></div></div>' +
+      '<span class="comp-score mono">' + s.score + '</span></div>';
+  }).join('');
+
+  $('#comparison-detail').innerHTML = scores.map(function(s){
+    const rows = decision.criteria.map(function(c){
+      const rv = (decision.ratings[s.optionId]||{})[c.id];
+      const v = rv != null ? rv : 5;
+      return '<div class="crit-detail-row"><div class="crit-detail-label"><span>' + escapeHTML(c.name) + '</span><span>' + v + '/10</span></div><div class="pbar"><div class="pbar-fill" style="width:' + (v*10) + '%"></div></div></div>';
+    }).join('');
+    return '<div class="card compare-detail-card"><h4><span>' + escapeHTML(s.name) + '</span><span class="sc mono">' + s.score + '</span></h4>' + rows + '</div>';
+  }).join('');
+
+  $('#criteria-detail-list').innerHTML = decision.criteria.map(function(c){
+    const rv = (decision.ratings[winner.optionId]||{})[c.id];
+    const v = rv != null ? rv : 5;
+    return '<div class="crit-detail-row"><div class="crit-detail-label"><span>' + escapeHTML(c.name) + '</span><span>' + v + '/10</span></div><div class="pbar"><div class="pbar-fill" style="width:0%" data-bar-target="' + (v*10) + '"></div></div></div>';
+  }).join('');
+  requestAnimationFrame(function(){
+    $$('#criteria-detail-list [data-bar-target]').forEach(function(bar){ bar.style.width = bar.getAttribute('data-bar-target') + '%'; });
+  });
+
+  const saveBtn = $('#btn-save-decision');
+  if(AppState.currentResultId !== 'draft'){ saveBtn.textContent = 'Décision enregistrée ✓'; saveBtn.disabled = true; }
+  else { saveBtn.textContent = 'Enregistrer cette décision'; saveBtn.disabled = false; }
+
+  $('#comparison-detail').style.display = 'none';
+  $('#comparison-simple').style.display = 'flex';
+  $('#btn-toggle-compare').textContent = 'Comparer les options en détail';
+};
+
+$('#btn-toggle-compare').addEventListener('click', function(){
+  const detail = $('#comparison-detail');
+  const simple = $('#comparison-simple');
+  const showingDetail = detail.style.display !== 'none';
+  detail.style.display = showingDetail ? 'none' : 'grid';
+  simple.style.display = showingDetail ? 'flex' : 'none';
+  $('#btn-toggle-compare').textContent = showingDetail ? 'Comparer les options en détail' : 'Revenir à la vue simple';
+});
+
+$('#btn-save-decision').addEventListener('click', function(){
+  if(AppState.currentResultId !== 'draft') return;
+  const decision = AppState.draft;
+  decision.id = uid('dec');
+  decision.savedScores = computeScores(decision);
+  decision.createdAt = Date.now();
+  AppState.decisions.unshift(decision);
+  saveDecisions();
+  AppState.currentResultId = decision.id;
+  toast('Décision enregistrée dans ton historique.');
+  Render.result();
+  history.replaceState(null, '', '#/result/' + decision.id);
+});
+
+/* ================= Render: history page ================= */
+Render.history = function(){
+  const content = $('#history-content');
+  if(!AppState.decisions.length){
+    content.innerHTML = '<div class="empty-state"><div class="icon-wrap"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg></div>' +
+      '<h3>Aucune décision pour l\'instant</h3><p>La première ne prend que deux minutes — ajoute tes options, tes critères, et vois clair.</p>' +
+      '<a href="#/decide" class="btn btn-primary">Créer ma première décision</a></div>';
+    return;
+  }
+  content.innerHTML = '<div class="history-grid">' + AppState.decisions.map(function(d){
+    const winner = d.savedScores[0];
+    const date = new Date(d.createdAt).toLocaleDateString('fr-FR', { day:'numeric', month:'short', year:'numeric' });
+    return '<div class="card card-hover history-card" data-open-decision="' + d.id + '" tabindex="0" role="button" aria-label="Revoir la décision ' + escapeHTML(d.title) + '">' +
+      '<div class="history-card-top"><h4>' + (escapeHTML(d.title)||'Sans titre') + '</h4><span class="history-date mono">' + date + '</span></div>' +
+      '<div class="history-winner"><span class="history-winner-name">🏆 ' + escapeHTML(winner.name) + '</span><span class="history-winner-score mono">' + winner.score + '/100</span></div>' +
+      '<div class="history-card-actions"><button type="button" class="btn-danger-ghost btn-sm" data-delete-decision="' + d.id + '">Supprimer</button></div></div>';
+  }).join('') + '</div>';
+};
+
+$('#history-content').addEventListener('click', function(e){
+  const del = e.target.closest('[data-delete-decision]');
+  if(del){
+    e.stopPropagation();
+    const id = del.getAttribute('data-delete-decision');
+    if(confirm('Supprimer définitivement cette décision ?')){
+      AppState.decisions = AppState.decisions.filter(function(d){ return d.id !== id; });
+      saveDecisions();
+      Render.history();
+      toast('Décision supprimée.');
+    }
+    return;
+  }
+  const open = e.target.closest('[data-open-decision]');
+  if(open){ AppState.currentResultId = open.getAttribute('data-open-decision'); Router.go('result', AppState.currentResultId); }
+});
+
+/* ================= Templates & examples rendering ================= */
+function templateIconSVG(name){
+  const icons = {
+    plane: '<path d="M2 16l20-8-8 20-2-8-8-4z"/>',
+    bag: '<path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+    briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    heart: '<path d="M12 21s-7-4.35-9.5-8.5C.5 8.5 3 5 6.5 5c2 0 3.5 1 5.5 3 2-2 3.5-3 5.5-3 3.5 0 6 3.5 4 7.5C19 16.65 12 21 12 21z"/>',
+    rocket: '<path d="M12 2c3 2 5 6 5 10 0 2-1 4-2 5l-1-3-4 0-1 3c-1-1-2-3-2-5 0-4 2-8 5-10z"/><circle cx="12" cy="10" r="1.5"/>',
+    book: '<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v18H6.5A2.5 2.5 0 0 0 4 22.5v-18z"/><path d="M20 2H6.5A2.5 2.5 0 0 0 4 4.5"/>'
+  };
+  return icons[name] || icons.bag;
+}
+function templateCardHTML(t){
+  return '<div class="card card-hover template-card" data-template="' + t.id + '" tabindex="0" role="button" aria-label="Utiliser le modèle ' + t.name + '">' +
+    '<div class="template-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + templateIconSVG(t.icon) + '</svg></div>' +
+    '<h3>' + t.name + '</h3><p>' + t.desc + '</p>' +
+    '<div class="template-crit">' + t.criteria.slice(0,4).map(function(c){ return '<span class="mini-tag">' + c[0] + '</span>'; }).join('') + '</div></div>';
+}
+function renderTemplateGrids(){
+  $('#templates-grid-home').innerHTML = TEMPLATES.slice(0,3).map(templateCardHTML).join('');
+  $('#templates-grid-full').innerHTML = TEMPLATES.map(templateCardHTML).join('');
+}
+function renderExamplesGrid(){
+  $('#examples-grid').innerHTML = EXAMPLES.map(function(ex){
+    return '<div class="card card-hover example-card" data-example="' + escapeHTML(ex.title) + '" tabindex="0" role="button" aria-label="Essayer l\'exemple ' + escapeHTML(ex.title) + '">' +
+      '<span>' + escapeHTML(ex.title) + '</span>' +
+      '<svg class="arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>';
+  }).join('');
+}
+function bindTemplateAndExampleClicks(){
+  document.addEventListener('click', function(e){
+    const tplCard = e.target.closest('[data-template]');
+    if(tplCard){
+      const tpl = TEMPLATES.find(function(t){ return t.id === tplCard.getAttribute('data-template'); });
+      if(tpl){ AppState.pendingPrefill = buildDraftFromTemplate(tpl); history.replaceState(null,'','#/decide'); Router.go('decide'); }
+      return;
+    }
+    const exCard = e.target.closest('[data-example]');
+    if(exCard){
+      const ex = EXAMPLES.find(function(x){ return x.title === exCard.getAttribute('data-example'); });
+      if(ex){ AppState.pendingPrefill = buildDraftFromExample(ex); history.replaceState(null,'','#/decide'); Router.go('decide'); }
+      return;
+    }
+  });
+}
+
+/* ================= Legal modal ================= */
+const LEGAL_CONTENT = {
+  mentions: { title: 'Mentions légales', html:
+    '<h4>Éditeur du site</h4><p>Le site DECIDELY est édité à titre indépendant par <strong>Antonin Limorté</strong>. Statut : <span class="placeholder">à compléter (ex. auto-entrepreneur)</span> — Contact : <span class="placeholder">email à compléter</span>.</p>' +
+    '<h4>Hébergement</h4><p>Ce site est hébergé par : <span class="placeholder">nom et adresse de l\'hébergeur à compléter</span>.</p>' +
+    '<h4>Propriété intellectuelle</h4><p>L\'ensemble des éléments (textes, design, code, logo) de DECIDELY est protégé par le droit d\'auteur. Toute reproduction sans autorisation préalable est interdite.</p>' +
+    '<h4>Responsabilité</h4><p>DECIDELY est un outil d\'aide à la réflexion : les recommandations affichées reflètent les informations saisies par l\'utilisateur et ne constituent ni un conseil professionnel, ni une garantie de résultat.</p>' +
+    '<p style="font-size:.85rem;margin-top:1.4rem;">Modèle indicatif à compléter avec tes informations réelles avant mise en ligne publique, idéalement relu par un professionnel du droit.</p>' },
+  confidentialite: { title: 'Politique de confidentialité', html:
+    '<h4>Aucune collecte serveur</h4><p>DECIDELY fonctionne entièrement dans ton navigateur. Aucune donnée saisie n\'est envoyée à un serveur : tout reste stocké localement sur ton appareil.</p>' +
+    '<h4>Cookies</h4><p>Le site n\'utilise aucun cookie de suivi ou publicitaire. Seul le stockage local nécessaire au fonctionnement (thème, historique) est utilisé.</p>' +
+    '<h4>Tes droits</h4><ul><li>Tu peux supprimer une décision individuellement depuis « Mes décisions ».</li><li>Tu peux effacer toutes les données en vidant les données de navigation de ton navigateur pour ce site.</li><li>Aucune donnée n\'est partagée avec un tiers.</li></ul>' +
+    '<p>Pour toute question : <span class="placeholder">email de contact à compléter</span>.</p>' },
+  cgu: { title: "Conditions générales d'utilisation", html:
+    "<h4>Acceptation</h4><p>En utilisant DECIDELY, tu acceptes les présentes conditions.</p>" +
+    "<h4>Usage de l'outil</h4><p>DECIDELY aide à comparer des options selon des critères que tu définis toi-même. Il ne prend jamais la décision à ta place et reflète tes propres priorités, telles que tu les as saisies.</p>" +
+    "<h4>Disponibilité</h4><p>Le service est fourni « en l'état », sans garantie de disponibilité continue.</p>" +
+    "<h4>Droit applicable</h4><p>Les présentes conditions sont soumises au droit français, <span class=\"placeholder\">à adapter si besoin</span>.</p>" }
+};
+const Modal = {
+  _lastFocused: null,
+  open(key){
+    const data = LEGAL_CONTENT[key];
+    if(!data) return;
+    $('#legal-modal-title').textContent = data.title;
+    $('#legal-modal-body').innerHTML = data.html;
+    $('#modal-overlay').classList.add('is-open');
+    document.body.classList.add('no-scroll');
+    this._lastFocused = document.activeElement;
+    $('#legal-modal-close').focus();
+  },
+  close(){
+    $('#modal-overlay').classList.remove('is-open');
+    document.body.classList.remove('no-scroll');
+    if(this._lastFocused && this._lastFocused.focus) this._lastFocused.focus();
+  }
+};
+$$('[data-legal]').forEach(function(btn){ btn.addEventListener('click', function(){ Modal.open(btn.getAttribute('data-legal')); }); });
+$('#legal-modal-close').addEventListener('click', function(){ Modal.close(); });
+$('#modal-overlay').addEventListener('click', function(e){ if(e.target.id === 'modal-overlay') Modal.close(); });
+
+/* ================= Router ================= */
+const Router = {
+  pages: ['home','decide','result','history','templates','about'],
+  pageIdFor(name){ return 'page-' + name; },
+  go(name, param){
+    if(this.pages.indexOf(name) === -1) name = 'home';
+    $$('.page').forEach(function(p){ p.classList.remove('is-active'); });
+    const target = $('#' + this.pageIdFor(name));
+    if(target) target.classList.add('is-active');
+    $$('.nav-link').forEach(function(l){ l.classList.toggle('is-active', l.dataset.nav === name); });
+    closeMobileMenu();
+    if(name === 'decide'){
+      if(AppState.pendingPrefill){ Wizard.reset(AppState.pendingPrefill); AppState.pendingPrefill = null; }
+      else { Wizard.reset(); }
+    }
+    if(name === 'result'){ AppState.currentResultId = param || AppState.currentResultId || 'draft'; Render.result(); }
+    if(name === 'history'){ Render.history(); }
+    window.scrollTo({ top:0, behavior:'auto' });
+    ScrollReveal.refresh();
+  },
+  handleHash(){
+    const hash = location.hash.replace(/^#\/?/, '');
+    if(!hash){ this.go('home'); return; }
+    const parts = hash.split('/');
+    if(parts[0] === 'decisions'){ this.go('history'); return; }
+    if(parts[0] === 'result'){ this.go('result', parts[1]); return; }
+    if(this.pages.indexOf(parts[0]) !== -1){ this.go(parts[0]); return; }
+    this.go('home');
+  }
+};
+
+/* ================= Scroll reveal ================= */
+const ScrollReveal = {
+  observer: null,
+  init(){
+    if(prefersReducedMotion){ $$('.reveal').forEach(function(el){ el.classList.add('is-visible'); }); return; }
+    const self = this;
+    this.observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){ if(entry.isIntersecting){ entry.target.classList.add('is-visible'); self.observer.unobserve(entry.target); } });
+    }, { threshold:0.15 });
+    this.refresh();
+  },
+  refresh(){
+    if(prefersReducedMotion || !this.observer) return;
+    const self = this;
+    $$('.reveal:not(.is-visible)').forEach(function(el){ self.observer.observe(el); });
+  }
+};
+
+/* ================= Mobile menu, nav scroll shadow, misc bindings ================= */
+function closeMobileMenu(){
+  $('#mobile-menu').classList.remove('is-open');
+  $('#mobile-menu-btn').setAttribute('aria-expanded','false');
+}
+$('#mobile-menu-btn').addEventListener('click', function(){
+  const open = $('#mobile-menu').classList.toggle('is-open');
+  $('#mobile-menu-btn').setAttribute('aria-expanded', open?'true':'false');
+});
+$$('#mobile-menu a').forEach(function(a){ a.addEventListener('click', closeMobileMenu); });
+window.addEventListener('scroll', function(){ $('#navbar').classList.toggle('is-scrolled', window.scrollY > 10); }, { passive:true });
+$('#theme-toggle').addEventListener('click', function(){ Theme.toggle(); });
+
+function bindScrollLinks(){
+  $$('[data-scroll], [data-scroll-footer]').forEach(function(el){
+    el.addEventListener('click', function(e){
+      e.preventDefault();
+      const targetId = el.getAttribute('data-scroll') || el.getAttribute('data-scroll-footer');
+      const doScroll = function(){
+        const target = document.getElementById(targetId);
+        if(target) target.scrollIntoView({ behavior: prefersReducedMotion?'auto':'smooth', block:'start' });
+      };
+      if(!$('#page-home').classList.contains('is-active')){ location.hash = '#/'; setTimeout(doScroll, 80); }
+      else { doScroll(); }
+    });
+  });
+}
+
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Enter' || e.key === ' '){
+    const card = e.target.closest('[data-template], [data-example], [data-open-decision]');
+    if(card){ if(e.key === ' ') e.preventDefault(); card.click(); }
+  }
+  if(e.key === 'Escape'){
+    if($('#modal-overlay').classList.contains('is-open')) Modal.close();
+    if($('#mobile-menu').classList.contains('is-open')) closeMobileMenu();
+  }
+});
+
+/* ================= Init ================= */
+function init(){
+  loadDecisions();
+  Theme.init();
+  Cursor.init();
+  ScrollReveal.init();
+  renderTemplateGrids();
+  renderExamplesGrid();
+  bindTemplateAndExampleClicks();
+  bindScrollLinks();
+  initLoaderSequence();
+  const hero = initHeroScene();
+  const immersive = initImmersiveScene();
+  activeScenes = [hero, immersive].filter(Boolean);
+  window.addEventListener('hashchange', function(){ Router.handleHash(); });
+  Router.handleHash();
+  $('#footer-year').textContent = new Date().getFullYear();
+}
+
+if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', init); }
+else { init(); }
+
+})();
+</script>
+</body>
+</html>
